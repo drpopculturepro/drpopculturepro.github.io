@@ -1,0 +1,845 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Album de cartes — Dr. Pop Culture</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#07060c; --bg2:#100d1a; --panel:#161224; --line:#2a2340; --txt:#f4f0ff; --mute:#8d84a8;
+  --acid:#c6ff3d; --pink:#ff2e88; --cyan:#22e4ff;
+  --commune:#a7b0bb; --rare:#3fa9ff; --epique:#b35cff; --legendaire:#ffb627; --mythique:#ff1f4b;
+  --titre:'Anton',Impact,'Arial Black',sans-serif;
+  --corps:'Space Grotesk',system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--txt);font-family:var(--corps);min-height:100vh;overflow-x:hidden}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:radial-gradient(800px 500px at 85% -10%,#ff2e8830,transparent 60%),radial-gradient(700px 500px at -10% 30%,#22e4ff22,transparent 60%),
+  repeating-linear-gradient(0deg,transparent 0 3px,#ffffff05 3px 4px)}
+main,header,nav{position:relative;z-index:1}
+button{font-family:inherit;cursor:pointer}
+.cache{display:none!important}
+
+/* ---------- EN-TÊTE ---------- */
+header{padding:22px 16px 8px;max-width:1150px;margin:0 auto;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.logo{font-family:var(--titre);font-size:clamp(30px,6vw,54px);line-height:.9;text-transform:uppercase;letter-spacing:.5px}
+.logo span{display:block;font-size:.42em;color:var(--acid);letter-spacing:3px}
+.logo b{color:var(--pink);-webkit-text-stroke:0}
+.moi{margin-left:auto;display:flex;gap:8px;align-items:center}
+.moi input{background:var(--panel);border:1px solid var(--line);color:var(--txt);padding:10px 12px;border-radius:10px;font-size:15px;width:170px}
+.btn{background:var(--acid);color:#111;border:0;padding:10px 16px;border-radius:10px;font-weight:700;font-size:14px;text-transform:uppercase;letter-spacing:.5px;transition:transform .15s}
+.btn:hover{transform:translateY(-2px)}
+.btn.sec{background:var(--panel);color:var(--txt);border:1px solid var(--line)}
+.btn.rose{background:var(--pink);color:#fff}
+
+nav{position:sticky;top:0;z-index:20;background:#07060cdd;backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+nav .in{max-width:1150px;margin:0 auto;display:flex;gap:4px;padding:8px 12px;overflow-x:auto}
+nav button{background:none;border:0;color:var(--mute);font-family:var(--titre);font-size:18px;letter-spacing:1px;text-transform:uppercase;padding:8px 14px;border-radius:8px;white-space:nowrap}
+nav button.actif{color:#111;background:var(--acid)}
+main{max-width:1150px;margin:0 auto;padding:18px 16px 60px}
+h2{font-family:var(--titre);font-size:clamp(26px,4vw,38px);text-transform:uppercase;letter-spacing:.5px;margin:26px 0 12px}
+h2 small{font-family:var(--corps);font-size:14px;color:var(--mute);letter-spacing:0;text-transform:none;margin-left:8px}
+.sous{color:var(--mute);font-size:14px}
+
+/* ---------- ACCUEIL ---------- */
+.hero{display:grid;grid-template-columns:1.2fr 1fr;gap:22px;align-items:center}
+@media(max-width:760px){.hero{grid-template-columns:1fr}}
+.hero h1{font-family:var(--titre);font-size:clamp(40px,8vw,84px);line-height:.92;text-transform:uppercase}
+.hero h1 em{font-style:normal;color:var(--acid)}
+.hero h1 i{font-style:normal;color:var(--pink)}
+.hero p{color:#cfc8e6;margin:14px 0;font-size:16px;line-height:1.5;max-width:520px}
+.cmd{display:inline-flex;gap:8px;flex-wrap:wrap;margin:6px 0 16px}
+.cmd code{background:#000;border:1px solid var(--line);padding:8px 12px;border-radius:8px;font-family:ui-monospace,monospace;color:var(--acid);font-size:15px}
+.chiffres{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:520px}
+.chiffre{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px}
+.chiffre b{display:block;font-family:var(--titre);font-size:30px}
+.chiffre span{font-size:12px;color:var(--mute);text-transform:uppercase;letter-spacing:1px}
+.spot{display:flex;flex-direction:column;align-items:center;gap:10px}
+.spot .etiq{font-family:var(--titre);letter-spacing:2px;color:var(--acid);text-transform:uppercase}
+.spot .carte{width:min(280px,70vw)}
+.bandeau{margin-top:22px;overflow:hidden;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:10px 0;white-space:nowrap}
+.bandeau div{display:inline-block;animation:defile 40s linear infinite;font-family:var(--titre);font-size:20px;letter-spacing:1px;text-transform:uppercase;color:var(--mute)}
+.bandeau div span{color:var(--txt);margin:0 18px}
+@keyframes defile{to{transform:translateX(-50%)}}
+
+/* ---------- CARTES (effet 3D holo) ---------- */
+.grille{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:18px;margin-top:14px}
+@media(max-width:480px){.grille{grid-template-columns:repeat(2,1fr);gap:12px}}
+.carte{--c:var(--commune);--mx:50%;--my:50%;--rx:0deg;--ry:0deg;position:relative;aspect-ratio:5/7;border-radius:4.5%/3.2%;
+  transform:perspective(700px) rotateX(var(--rx)) rotateY(var(--ry));transition:transform .4s cubic-bezier(.2,.8,.2,1),box-shadow .3s;
+  background:var(--c);padding:5px;box-shadow:0 10px 30px -10px #000c;cursor:pointer;will-change:transform;user-select:none}
+.carte.vivante{transition:transform .08s linear}
+.carte:hover{box-shadow:0 18px 40px -12px #000,0 0 26px -6px var(--c)}
+.carte .in{position:absolute;inset:5px;border-radius:3.5%/2.5%;overflow:hidden;background:#120f1c}
+.carte .visu{position:absolute;inset:0}
+.carte .visu img{width:100%;height:100%;object-fit:cover;display:block}
+.carte .ini{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:var(--titre);font-size:52px;color:var(--c);
+  background:radial-gradient(circle at 50% 35%,color-mix(in srgb,var(--c) 40%,transparent),transparent 70%)}
+.carte .bas{position:absolute;left:0;right:0;bottom:0;padding:26px 8px 8px;background:linear-gradient(transparent,#000d 45%);text-align:center;z-index:3}
+.carte .nom{font-family:var(--titre);font-size:15px;line-height:1.05;text-transform:uppercase;letter-spacing:.3px}
+.carte .ser{font-size:10px;color:#cfc8e6;opacity:.8;margin-top:2px}
+.carte .rar{font-size:10px;font-weight:700;color:var(--c);letter-spacing:1px;margin-top:3px}
+.carte .tags{position:absolute;top:8px;left:8px;right:8px;display:flex;justify-content:space-between;z-index:4;pointer-events:none}
+.tag{background:#000c;border-radius:6px;padding:2px 6px;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.5px}
+.tag.lim{background:var(--pink)}
+.tag.nb{background:var(--acid);color:#111}
+/* couches de lumière */
+.carte .shine,.carte .glare{position:absolute;inset:0;z-index:2;pointer-events:none;border-radius:inherit}
+.carte .glare{background:radial-gradient(farthest-corner circle at var(--mx) var(--my),#ffffffb0 0%,#ffffff22 25%,transparent 55%);mix-blend-mode:overlay;opacity:0;transition:opacity .3s}
+.carte:hover .glare,.carte.vivante .glare{opacity:1}
+.carte.rare .shine{background:linear-gradient(115deg,transparent 30%,#ffffff40 calc(var(--mx) - 5%),transparent 60%);mix-blend-mode:soft-light}
+.carte.epique .shine{background:repeating-linear-gradient(110deg,#ff5f9e 0%,#ffd36b 8%,#6bffb5 16%,#5fc8ff 24%,#c86bff 32%,#ff5f9e 40%);background-size:300% 300%;background-position:var(--mx) var(--my);mix-blend-mode:color-dodge;opacity:.28}
+.carte.legendaire .shine{background:radial-gradient(circle at 20% 30%,#fff8 0 1px,transparent 2px),radial-gradient(circle at 70% 70%,#fff8 0 1px,transparent 2px),linear-gradient(120deg,transparent 20%,#ffd86b88 var(--mx),transparent 80%);background-size:23px 23px,31px 31px,100% 100%;mix-blend-mode:color-dodge;opacity:.6}
+.carte.mythique .shine{background:conic-gradient(from calc(var(--mx) * 3.6deg) at var(--mx) var(--my),#ff1f4b,#ffb627,#c6ff3d,#22e4ff,#7a00ff,#ff1f4b);mix-blend-mode:color-dodge;opacity:.35}
+.carte.legendaire{background:linear-gradient(135deg,#7a5200,#ffd86b,#b07a00,#fff1b8,#7a5200)}
+.carte.mythique{background:linear-gradient(135deg,#ff1f4b,#7a00ff,#00e5ff,#ff1f4b);background-size:300% 300%;animation:flux 4s linear infinite}
+@keyframes flux{to{background-position:300% 0}}
+.carte.mythique:after{content:"";position:absolute;inset:-6px;border-radius:inherit;z-index:-1;background:inherit;filter:blur(14px);opacity:.7}
+/* cadres de variantes */
+.carte.v-noir-et-blanc{background:linear-gradient(135deg,#fff,#222,#fff)}
+.carte.v-noir-et-blanc .visu img{filter:grayscale(1) contrast(1.15)}
+.carte.v-doree{background:linear-gradient(135deg,#7a5200,#ffd86b,#b07a00,#fff1b8,#7a5200)}
+.carte.v-holo{background:linear-gradient(120deg,#ff5f9e,#ffd36b,#6bffb5,#5fc8ff,#c86bff,#ff5f9e);background-size:300% 300%;animation:flux 4s linear infinite}
+.carte.v-chibi{background:linear-gradient(135deg,#ffb3d9,#b3e5ff,#fff3b3)}
+.carte.v-cosmique{background:radial-gradient(circle at 30% 20%,#fff 0 1px,transparent 2px),radial-gradient(circle at 70% 60%,#fff 0 1px,transparent 2px),linear-gradient(135deg,#0b0033,#5a00b5,#00b3ff,#0b0033);background-size:40px 40px,55px 55px,300% 300%;animation:flux 6s linear infinite}
+/* carte manquante */
+.carte.manque{background:#2b2440;cursor:default}
+.carte.manque .in{background:radial-gradient(circle at 50% 40%,#4a3f6b,#17121f 75%)}
+.carte.manque .visu img{filter:grayscale(1) brightness(.35) blur(3px) contrast(1.2);opacity:.9}
+.carte.manque .ini{color:#5d5480}
+.carte.manque .ini{color:#3a3350;background:none}
+.carte.manque .shine,.carte.manque .glare{display:none}
+.carte.manque .nom{color:#6f6788}
+.carte.manque .rar{color:#6f6788}
+
+/* ---------- FILTRES / UNIVERS ---------- */
+.barre-outils{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+@media(max-width:600px){.barre-outils .chips,#aSeries{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}.chip{white-space:nowrap}.recherche{width:100%}}
+.chip{background:transparent;border:1px solid var(--line);color:var(--mute);padding:6px 12px;border-radius:999px;font-size:13px}
+.chip.actif{color:#111;background:var(--txt);border-color:var(--txt)}
+.recherche{background:var(--panel);border:1px solid var(--line);color:var(--txt);padding:8px 12px;border-radius:999px;font-size:14px;min-width:180px}
+.prog{height:10px;background:var(--panel);border-radius:999px;overflow:hidden;border:1px solid var(--line)}
+.prog div{height:100%;background:linear-gradient(90deg,var(--cyan),var(--acid));transition:width 1s}
+.resume{display:flex;justify-content:space-between;align-items:flex-end;margin:10px 0 6px;gap:10px;flex-wrap:wrap}
+.resume b{font-family:var(--titre);font-size:28px}
+.univers{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.uni{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;position:relative;overflow:hidden;cursor:pointer}
+.uni h3{font-family:var(--titre);font-size:20px;text-transform:uppercase;letter-spacing:.5px}
+.uni .sous{margin:4px 0 10px}
+.uni.complet{border-color:var(--acid);box-shadow:0 0 0 1px var(--acid) inset}
+.uni.complet:after{content:"COMPLET";position:absolute;top:12px;right:-30px;transform:rotate(35deg);background:var(--acid);color:#111;font-weight:700;font-size:11px;padding:3px 34px}
+.succes{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}
+.succ{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px;text-align:center;opacity:.35;filter:grayscale(1)}
+.succ.ok{opacity:1;filter:none;border-color:#ffb62777}
+.succ .ico{font-family:var(--titre);font-size:30px;color:var(--legendaire)}
+.succ b{display:block;font-size:14px;margin-top:4px}
+.succ span{font-size:12px;color:var(--mute)}
+
+/* ---------- MODALE ---------- */
+.modale{position:fixed;inset:0;z-index:50;background:#000d;backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;padding:20px;flex-direction:column;gap:14px}
+.flip{width:min(330px,80vw);aspect-ratio:5/7;perspective:1000px}
+.flip .tourne{position:relative;width:100%;height:100%;transition:transform .7s cubic-bezier(.3,1.4,.4,1);transform-style:preserve-3d}
+.flip.retourne .tourne{transform:rotateY(180deg)}
+.flip .recto,.flip .verso{position:absolute;inset:0;backface-visibility:hidden}
+.flip .recto .carte{width:100%;height:100%}
+.flip .verso{transform:rotateY(180deg);border-radius:4.5%/3.2%;background:var(--bg2);border:5px solid var(--c);padding:18px;display:flex;flex-direction:column;gap:10px;overflow:auto}
+.verso h3{font-family:var(--titre);font-size:28px;text-transform:uppercase;line-height:1}
+.verso .ligne{display:flex;justify-content:space-between;border-bottom:1px dashed var(--line);padding:6px 0;font-size:14px}
+.verso .ligne span{color:var(--mute)}
+.modale .aide{color:var(--mute);font-size:13px}
+.modale .fermer{position:absolute;top:14px;right:16px;background:none;border:0;color:var(--txt);font-size:34px;line-height:1}
+
+/* ---------- JEUX ---------- */
+.jeux{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}
+.jeu{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px;cursor:pointer;position:relative;overflow:hidden;transition:transform .2s}
+.jeu:hover{transform:translateY(-4px)}
+.jeu .num{font-family:var(--titre);font-size:60px;line-height:.8;color:transparent;-webkit-text-stroke:1px var(--line);position:absolute;right:12px;top:10px}
+.jeu h3{font-family:var(--titre);font-size:28px;text-transform:uppercase;line-height:1}
+.jeu p{color:var(--mute);font-size:14px;margin-top:8px;line-height:1.4}
+.jeu .record{margin-top:12px;font-size:12px;color:var(--acid);text-transform:uppercase;letter-spacing:1px}
+.jeu.j1{background:linear-gradient(160deg,#2a0f22,var(--panel) 60%)}
+.jeu.j2{background:linear-gradient(160deg,#0d1f2a,var(--panel) 60%)}
+.jeu.j3{background:linear-gradient(160deg,#1d2a0d,var(--panel) 60%)}
+.jeu.j4{background:linear-gradient(160deg,#2a1d0d,var(--panel) 60%)}
+.arene{background:var(--bg2);border:1px solid var(--line);border-radius:18px;padding:18px;min-height:420px;position:relative}
+.hud{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.hud .score{font-family:var(--titre);font-size:30px}
+.hud .score small{font-family:var(--corps);font-size:12px;color:var(--mute);margin-left:6px}
+.chrono{height:6px;background:var(--panel);border-radius:999px;overflow:hidden;margin-bottom:16px}
+.chrono div{height:100%;background:var(--pink);width:100%}
+.question{font-family:var(--titre);font-size:clamp(24px,4vw,36px);text-transform:uppercase;line-height:1.05;margin:6px 0 18px}
+.theme{display:inline-block;background:var(--pink);color:#fff;font-size:11px;font-weight:700;letter-spacing:1px;padding:3px 8px;border-radius:6px;text-transform:uppercase}
+.choix{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:560px){.choix{grid-template-columns:1fr}}
+.choix button{background:var(--panel);border:2px solid var(--line);color:var(--txt);padding:16px;border-radius:14px;font-size:16px;font-weight:700;text-align:left;transition:transform .1s,border-color .2s}
+.choix button:hover:not(:disabled){border-color:var(--txt);transform:translateY(-2px)}
+.choix button.bon{background:#1c3a12;border-color:var(--acid)}
+.choix button.faux{background:#3a1220;border-color:var(--pink);animation:secoue .35s}
+@keyframes secoue{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.serie{font-size:13px;color:var(--acid);font-weight:700;letter-spacing:1px}
+.silh{display:flex;justify-content:center;margin-bottom:16px}
+.silh .cadre{width:min(240px,60vw);aspect-ratio:5/7;border-radius:14px;overflow:hidden;background:radial-gradient(circle,#2a2340,#0b0912);position:relative}
+.silh img{width:100%;height:100%;object-fit:cover;transform-origin:var(--ox) var(--oy);transform:scale(var(--z,7));transition:transform .5s}
+.silh.revele img{transform:scale(1)!important}
+.silh canvas{width:100%;height:100%;display:block}
+.memo{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;max-width:560px;margin:0 auto}
+.mc{aspect-ratio:5/7;perspective:600px;cursor:pointer}
+.mc .t{position:relative;width:100%;height:100%;transition:transform .45s;transform-style:preserve-3d}
+.mc.vu .t,.mc.trouve .t{transform:rotateY(180deg)}
+.mc .a,.mc .b{position:absolute;inset:0;backface-visibility:hidden;border-radius:10px;overflow:hidden}
+.mc .a{background:repeating-linear-gradient(45deg,#1b1530 0 8px,#221a3b 8px 16px);border:2px solid var(--line);display:flex;align-items:center;justify-content:center;font-family:var(--titre);color:var(--acid);font-size:22px}
+.mc .b{transform:rotateY(180deg)}
+.mc .b img{width:100%;height:100%;object-fit:cover}
+.mc.trouve .b{box-shadow:0 0 0 3px var(--acid)}
+.fin{text-align:center;padding:20px 0}
+.fin .gros{font-family:var(--titre);font-size:clamp(60px,12vw,110px);line-height:.9;color:var(--acid)}
+.fin p{color:var(--mute);margin:10px 0 18px}
+.fin .actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.mini-top{max-width:380px;margin:20px auto 0;text-align:left}
+
+/* ---------- CLASSEMENTS ---------- */
+.lignes{max-width:640px}
+.lg{display:flex;align-items:center;gap:12px;background:var(--panel);border:1px solid var(--line);padding:12px 14px;border-radius:12px;margin-bottom:8px}
+.lg .r{font-family:var(--titre);font-size:24px;width:38px;text-align:center;color:var(--mute)}
+.lg:nth-child(1) .r{color:var(--legendaire)}.lg:nth-child(2) .r{color:#dfe5ec}.lg:nth-child(3) .r{color:#cd8a4a}
+.lg .p{flex:1;font-weight:700}
+.lg .s{font-family:var(--titre);font-size:20px}
+.lg.moi-meme{border-color:var(--acid)}
+
+/* ---------- COMPARER ---------- */
+.compare{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:700px){.compare{grid-template-columns:1fr}}
+.compare h3{font-family:var(--titre);text-transform:uppercase;font-size:20px;margin-bottom:8px}
+.liste-mini{display:flex;flex-wrap:wrap;gap:6px}
+.liste-mini span{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--c);padding:5px 8px;border-radius:8px;font-size:13px}
+
+.vide{color:var(--mute);text-align:center;padding:40px 10px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%) translateY(120px);background:var(--acid);color:#111;font-weight:700;padding:12px 18px;border-radius:12px;z-index:80;transition:transform .35s}
+.toast.on{transform:translateX(-50%) translateY(0)}
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:90}
+footer{position:relative;z-index:1;text-align:center;color:#5d5675;font-size:12px;padding:20px 16px 40px;max-width:700px;margin:0 auto;line-height:1.5}
+</style>
+</head>
+<body>
+<canvas id="confetti"></canvas>
+
+<header>
+  <div class="logo"><b>Dr. Pop Culture</b><span>Le labo des cartes</span></div>
+  <form class="moi" onsubmit="connexion(event)">
+    <input id="pseudo" placeholder="Ton pseudo Twitch" value="" autocomplete="off">
+    <button class="btn">Go</button>
+  </form>
+</header>
+
+<nav><div class="in">
+  <button data-o="accueil" class="actif">Accueil</button>
+  <button data-o="album">Mon album</button>
+  <button data-o="univers">Univers & succès</button>
+  <button data-o="jeux">Jeux</button>
+  <button data-o="classements">Classements</button>
+  <button data-o="echanges">Comparer</button>
+</div></nav>
+
+<main>
+  <!-- ACCUEIL -->
+  <section id="accueil">
+    <div class="hero">
+      <div>
+        <h1>Reste sur le live.<br><em>Collectionne.</em><br><i>Frime.</i></h1>
+        <p>Toutes les 5 minutes, tape la commande dans le chat Twitch pour tirer une carte. Communes, rares, épiques, légendaires… et les <b style="color:var(--mythique)">mythiques</b>, presque impossibles à avoir.</p>
+        <div class="cmd"><code>!carte</code><code>!album</code></div>
+        <div class="chiffres">
+          <div class="chiffre"><b id="hTotal">–</b><span>cartes à trouver</span></div>
+          <div class="chiffre"><b id="hJoueurs">–</b><span>collectionneurs</span></div>
+          <div class="chiffre"><b id="hMythiques">–</b><span>mythiques</span></div>
+        </div>
+      </div>
+      <div class="spot">
+        <div class="etiq">Carte du jour</div>
+        <div id="carteJour"></div>
+        <div class="sous" id="carteJourInfo"></div>
+      </div>
+    </div>
+    <div class="bandeau"><div id="bandeau"></div></div>
+  </section>
+
+  <!-- ALBUM -->
+  <section id="album" class="cache">
+    <h2>Mon album <small id="albumQui"></small></h2>
+    <div id="albumInvite" class="vide cache">Entre ton pseudo Twitch en haut pour voir ta collection.<br>En attendant, voici toutes les cartes du jeu.</div>
+    <div class="resume" id="albumResume">
+      <div><b id="aCompte">0 / 0</b> <span class="sous">cartes trouvées</span></div>
+      <div class="sous" id="aRang"></div>
+    </div>
+    <div class="prog"><div id="aProg" style="width:0"></div></div>
+    <div class="barre-outils" style="margin-top:14px">
+      <input class="recherche" id="aCherche" placeholder="Chercher un perso…" oninput="dessinerAlbum()">
+      <div class="chips" id="aFiltres"></div>
+    </div>
+    <div class="chips" id="aSeries" style="margin-top:8px"></div>
+    <div class="grille" id="aGrille"></div>
+  </section>
+
+  <!-- UNIVERS & SUCCÈS -->
+  <section id="univers" class="cache">
+    <h2>Univers <small>Complète un univers pour le tamponner</small></h2>
+    <div class="univers" id="uListe"></div>
+    <h2>Succès <small id="sCompte"></small></h2>
+    <div class="succes" id="sListe"></div>
+  </section>
+
+  <!-- JEUX -->
+  <section id="jeux" class="cache">
+    <div id="jeuxMenu">
+      <h2>Les jeux du labo <small>Fais le meilleur score et monte au classement</small></h2>
+      <div class="jeux">
+        <div class="jeu j1" onclick="lancer('quiz')"><div class="num">01</div><h3>Quiz<br>Pop Culture</h3><p>10 questions, 15 secondes chacune. Enchaîne les bonnes réponses pour le multiplicateur.</p><div class="record" id="rec-quiz"></div></div>
+        <div class="jeu j2" onclick="lancer('silhouette')"><div class="num">02</div><h3>Zoom<br>mystère</h3><p>On part d'un zoom extrême sur un détail qui se dézoome petit à petit. Trouve le perso avant tout le monde.</p><div class="record" id="rec-silhouette"></div></div>
+        <div class="jeu j3" onclick="lancer('pixel')"><div class="num">03</div><h3>Pixel<br>Reveal</h3><p>L'image se dévoile pixel par pixel. Plus tu trouves tôt, plus tu gagnes.</p><div class="record" id="rec-pixel"></div></div>
+        <div class="jeu j4" onclick="lancer('memory')"><div class="num">04</div><h3>Memory<br>des cartes</h3><p>Retrouve les 8 paires en un minimum de coups et de temps.</p><div class="record" id="rec-memory"></div></div>
+      </div>
+    </div>
+    <div id="jeuxArene" class="cache">
+      <button class="btn sec" onclick="quitterJeu()" style="margin-bottom:12px">← Les jeux</button>
+      <div class="arene" id="arene"></div>
+    </div>
+  </section>
+
+  <!-- CLASSEMENTS -->
+  <section id="classements" class="cache">
+    <h2>Classements</h2>
+    <div class="chips" id="cOnglets"></div>
+    <div class="lignes" id="cListe" style="margin-top:14px"></div>
+  </section>
+
+  <!-- COMPARER -->
+  <section id="echanges" class="cache">
+    <h2>Comparer avec un pote <small>Pour savoir qui a quoi avant de négocier dans le chat</small></h2>
+    <form class="barre-outils" onsubmit="comparer(event)">
+      <input class="recherche" id="ami" placeholder="Pseudo de ton pote">
+      <button class="btn">Comparer</button>
+    </form>
+    <div id="cmpRes" style="margin-top:18px"></div>
+  </section>
+</main>
+
+<footer>Fan art non officiel, gratuit et sans but commercial. Les personnages appartiennent à leurs ayants droit respectifs.</footer>
+
+<div class="modale cache" id="modale" onclick="if(event.target===this)fermerModale()">
+  <button class="fermer" onclick="fermerModale()">×</button>
+  <div class="flip" id="flip" onclick="this.classList.toggle('retourne')">
+    <div class="tourne"><div class="recto" id="recto"></div><div class="verso" id="verso"></div></div>
+  </div>
+  <div class="aide">Touche la carte pour la retourner</div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* =========================================================
+   DONNÉES
+   ========================================================= */
+let DATA = null, MOI = '', filtreR = 'tout', filtreS = 'tout';
+const ORDRE = ['commune','rare','epique','legendaire','mythique'];
+const LAB = {commune:'Commune',rare:'Rare',epique:'Épique',legendaire:'Légendaire',mythique:'Mythique'};
+const $ = s => document.querySelector(s);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const slug = s => String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+const melange = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const stock = { get(k){ try { return localStorage.getItem(k); } catch(e) { return null; } }, set(k,v){ try { localStorage.setItem(k,v); } catch(e) {} } };
+
+// Le site va chercher les données dans le Google Sheet via l'API du script (sans cookies Google)
+const API = 'https://script.google.com/macros/s/AKfycbwF0YulQ-r4ro_DULDwkA2EAFy7mRIqqiwPry3ACQja3Z70jgTeG3V0Z8L2IMAcFKpgCw/exec';
+const ROUTES = {
+  getAlbum: u => ({ api: 'album', u }),
+  getClassement: () => ({ api: 'classement' }),
+  getScores: jeu => ({ api: 'scores', jeu }),
+  saveScore: (jeu, u, score) => ({ api: 'save', jeu, u, score })
+};
+async function serveur(fn, ...args) {
+  const q = new URLSearchParams(ROUTES[fn](...args)); q.set('_', Date.now());
+  const r = await fetch(API + '?' + q, { credentials: 'omit' });
+  if (!r.ok) throw new Error('API ' + r.status);
+  return r.json();
+}
+
+async function charger() {
+  const p = $('#pseudo').value.trim().replace(/^@/, '').toLowerCase();
+  MOI = p;
+  if (p) stock.set('pseudo', p);
+  DATA = await serveur('getAlbum', p);
+  MOI = DATA.user || '';
+  toutDessiner();
+}
+function connexion(e) { e.preventDefault(); charger().then(() => { if (MOI) { toast('Salut @' + MOI + ' !'); ouvrir('album'); } }); }
+
+function toutDessiner() {
+  dessinerAccueil(); dessinerFiltres(); dessinerAlbum(); dessinerUnivers(); recordsJeux();
+}
+
+/* =========================================================
+   NAVIGATION
+   ========================================================= */
+document.querySelectorAll('nav button').forEach(b => b.onclick = () => ouvrir(b.dataset.o));
+function ouvrir(o) {
+  document.querySelectorAll('main > section').forEach(s => s.classList.toggle('cache', s.id !== o));
+  document.querySelectorAll('nav button').forEach(b => b.classList.toggle('actif', b.dataset.o === o));
+  if (o === 'classements') dessinerClassements();
+  if (o === 'jeux') quitterJeu();
+  window.scrollTo({ top: 0 });
+}
+
+/* =========================================================
+   CARTE (HTML + effet 3D)
+   ========================================================= */
+function carteHTML(c, opt = {}) {
+  const manque = opt.manque;
+  const ini = c.nom.split(/\s+/).map(m => m[0] || '').join('').slice(0, 3).toUpperCase();
+  const visu = c.image ? '<img src="' + esc(c.image) + '" alt="" loading="lazy" draggable="false">' : '<div class="ini">' + esc(ini) + '</div>';
+  let tg = '<span>';
+  if (c.variante) tg += '<span class="tag">' + esc(c.variante) + '</span> ';
+  if (c.limitee) tg += '<span class="tag lim">Limitée</span>';
+  tg += '</span>' + (c.nb > 1 && !manque ? '<span class="tag nb">x' + c.nb + '</span>' : '');
+  const classes = ['carte', c.rarete, c.variante ? 'v-' + slug(c.variante) : '', manque ? 'manque' : ''].join(' ');
+  return '<div class="' + classes + '" style="--c:var(--' + c.rarete + ')" data-id="' + esc(c.id) + '">'
+    + '<div class="in"><div class="visu">' + visu + '</div><div class="shine"></div><div class="glare"></div>'
+    + '<div class="tags">' + tg + '</div>'
+    + '<div class="bas"><div class="nom">' + (manque ? '???' : esc(c.nom)) + '</div><div class="ser">' + esc(c.serie) + '</div>'
+    + '<div class="rar">' + '★'.repeat(ORDRE.indexOf(c.rarete) + 1) + ' ' + LAB[c.rarete].toUpperCase() + '</div></div></div></div>';
+}
+
+// effet d'inclinaison 3D + reflet qui suit le doigt / la souris
+function bouger(el, x, y) {
+  const r = el.getBoundingClientRect();
+  const px = Math.min(Math.max((x - r.left) / r.width, 0), 1), py = Math.min(Math.max((y - r.top) / r.height, 0), 1);
+  el.classList.add('vivante');
+  el.style.setProperty('--ry', ((px - .5) * 24) + 'deg');
+  el.style.setProperty('--rx', ((.5 - py) * 24) + 'deg');
+  el.style.setProperty('--mx', (px * 100) + '%');
+  el.style.setProperty('--my', (py * 100) + '%');
+}
+function lacher(el) { el.classList.remove('vivante'); ['--rx','--ry'].forEach(p => el.style.setProperty(p, '0deg')); }
+document.addEventListener('pointermove', e => {
+  const el = e.target.closest && e.target.closest('.carte:not(.manque)');
+  document.querySelectorAll('.carte.vivante').forEach(c => { if (c !== el) lacher(c); });
+  if (el) bouger(el, e.clientX, e.clientY);
+});
+document.addEventListener('pointerleave', () => document.querySelectorAll('.carte.vivante').forEach(lacher));
+document.addEventListener('click', e => {
+  const el = e.target.closest('.grille .carte:not(.manque), #carteJour .carte');
+  if (el) ouvrirCarte(el.dataset.id);
+});
+
+/* =========================================================
+   ACCUEIL
+   ========================================================= */
+function dessinerAccueil() {
+  const cs = DATA.cartes;
+  $('#hTotal').textContent = cs.length;
+  $('#hJoueurs').textContent = DATA.nbJoueurs || 0;
+  $('#hMythiques').textContent = cs.filter(c => c.rarete === 'mythique').length;
+  // carte du jour : la même pour tout le monde, change chaque jour
+  const avecImg = cs.filter(c => c.image && ORDRE.indexOf(c.rarete) >= 2);
+  const pool = avecImg.length ? avecImg : cs;
+  if (pool.length) {
+    const j = Math.floor(Date.now() / 864e5);
+    const c = pool[(j * 7919) % pool.length];
+    $('#carteJour').innerHTML = carteHTML(c);
+    $('#carteJourInfo').textContent = c.proprios ? 'Possédée par ' + c.proprios + ' collectionneur' + (c.proprios > 1 ? 's' : '') : 'Personne ne l\'a encore trouvée…';
+  }
+  const noms = melange(cs.filter(c => !c.variante)).slice(0, 30).map(c => '<span>' + esc(c.nom) + '</span> ✦');
+  $('#bandeau').innerHTML = noms.join('') + noms.join('');
+}
+
+/* =========================================================
+   ALBUM
+   ========================================================= */
+const UNIVERS = {NAR:'Naruto',OP:'One Piece',JJK:'Jujutsu Kaisen',DB:'Dragon Ball',DIS:'Disney',PIX:'Pixar',SDA:'Terre du Milieu',HP:'Harry Potter',GOT:'Game of Thrones',MAR:'Marvel',DC:'DC Comics',JV:'Jeux vidéo',SER:'Séries'};
+function uni(c) { return UNIVERS[c.id.split('-')[0]] || c.serie || 'Autres'; }
+function series() { return [...new Set(DATA.cartes.map(uni))].sort(); }
+function dessinerFiltres() {
+  const r = [['tout','Toutes']].concat(ORDRE.filter(k => DATA.cartes.some(c => c.rarete === k)).map(k => [k, LAB[k]]));
+  r.push(['variantes','Variantes']);
+  if (DATA.cartes.some(c => c.limitee)) r.push(['limitee','Limitées']);
+  if (MOI) r.push(['manque','Manquantes'], ['doublons','Doublons']);
+  $('#aFiltres').innerHTML = r.map(([k,l]) => '<button class="chip ' + (k === filtreR ? 'actif' : '') + '" onclick="filtreR=\'' + k + '\';dessinerFiltres();dessinerAlbum()">' + l + '</button>').join('');
+  $('#aSeries').innerHTML = [['tout','Tous les univers']].concat(series().map(s => [s, s])).map(([k,l], i) =>
+    '<button class="chip ' + (k === filtreS ? 'actif' : '') + '" data-s="' + esc(k) + '" onclick="filtreS=this.dataset.s;dessinerFiltres();dessinerAlbum()">' + esc(l) + '</button>').join('');
+}
+function dessinerAlbum() {
+  const cs = DATA.cartes, eues = cs.filter(c => c.nb > 0).length;
+  $('#albumInvite').classList.toggle('cache', !!MOI);
+  $('#albumResume').classList.toggle('cache', !MOI);
+  $('#aProg').parentElement.classList.toggle('cache', !MOI);
+  $('#albumQui').textContent = MOI ? '@' + MOI : '';
+  $('#aCompte').textContent = eues + ' / ' + cs.length;
+  setTimeout(() => $('#aProg').style.width = (cs.length ? eues / cs.length * 100 : 0) + '%', 60);
+  $('#aRang').textContent = MOI ? rangTexte(eues) : '';
+
+  const q = $('#aCherche').value.trim().toLowerCase();
+  let l = cs.slice().sort((a, b) => ORDRE.indexOf(b.rarete) - ORDRE.indexOf(a.rarete) || a.serie.localeCompare(b.serie) || a.id.localeCompare(b.id));
+  if (filtreS !== 'tout') l = l.filter(c => uni(c) === filtreS);
+  if (ORDRE.includes(filtreR)) l = l.filter(c => c.rarete === filtreR);
+  if (filtreR === 'variantes') l = l.filter(c => c.variante);
+  if (filtreR === 'limitee') l = l.filter(c => c.limitee);
+  if (filtreR === 'manque') l = l.filter(c => !c.nb);
+  if (filtreR === 'doublons') l = l.filter(c => c.nb > 1);
+  if (q) l = l.filter(c => (c.nom + ' ' + c.serie + ' ' + c.variante).toLowerCase().includes(q) && (c.nb || !MOI));
+  $('#aGrille').innerHTML = l.length ? l.map(c => carteHTML(c, { manque: MOI && !c.nb })).join('') : '<div class="vide">Aucune carte ici.</div>';
+}
+function rangTexte(n) {
+  const rangs = [[0,'Stagiaire du labo'],[5,'Apprenti collectionneur'],[15,'Chasseur de cartes'],[35,'Archiviste'],[60,'Docteur ès cartes'],[100,'Professeur Pop Culture'],[140,'Légende vivante']];
+  let r = rangs[0][1]; rangs.forEach(([s,t]) => { if (n >= s) r = t; }); return 'Rang : ' + r;
+}
+
+/* =========================================================
+   MODALE CARTE (recto / verso)
+   ========================================================= */
+function ouvrirCarte(id) {
+  const c = DATA.cartes.find(x => x.id === id); if (!c) return;
+  $('#flip').classList.remove('retourne');
+  $('#flip').style.setProperty('--c', 'var(--' + c.rarete + ')');
+  $('#recto').innerHTML = carteHTML(c);
+  const pct = DATA.nbJoueurs ? Math.round(c.proprios / DATA.nbJoueurs * 100) : 0;
+  let lim = '';
+  if (c.max) lim = '<div class="ligne"><span>Exemplaires</span><b>' + c.sortis + ' / ' + c.max + '</b></div>';
+  if (c.fin) lim += '<div class="ligne"><span>Disponible</span><b>' + (c.dispo ? "jusqu'au " + esc(c.fin) : 'terminé') + '</b></div>';
+  $('#verso').innerHTML = '<div class="rar" style="color:var(--' + c.rarete + ');font-weight:700;letter-spacing:2px">' + '★'.repeat(ORDRE.indexOf(c.rarete) + 1) + ' ' + LAB[c.rarete].toUpperCase() + '</div>'
+    + '<h3>' + esc(c.nom) + '</h3><div class="sous">' + esc(c.serie) + (c.variante ? ' · version ' + esc(c.variante) : '') + '</div>'
+    + '<div class="ligne"><span>N° de carte</span><b>' + esc(c.id) + '</b></div>'
+    + (MOI ? '<div class="ligne"><span>Dans ton album</span><b>' + (c.nb ? 'x' + c.nb : 'pas encore') + '</b></div>' : '')
+    + '<div class="ligne"><span>Collectionneurs</span><b>' + c.proprios + ' (' + pct + ' %)</b></div>' + lim
+    + '<div class="sous" style="margin-top:auto">' + (pct <= 5 ? 'Une des cartes les plus rares du labo.' : pct <= 25 ? 'Pas facile à trouver.' : 'Une carte que beaucoup ont déjà.') + '</div>';
+  $('#modale').classList.remove('cache');
+  if (c.rarete === 'mythique' || c.rarete === 'legendaire') confettis(c.rarete === 'mythique' ? 160 : 70);
+}
+function fermerModale() { $('#modale').classList.add('cache'); }
+document.addEventListener('keydown', e => { if (e.key === 'Escape') fermerModale(); });
+
+/* =========================================================
+   UNIVERS & SUCCÈS
+   ========================================================= */
+function dessinerUnivers() {
+  const cs = DATA.cartes;
+  $('#uListe').innerHTML = series().map(s => {
+    const l = cs.filter(c => uni(c) === s), e = l.filter(c => c.nb).length, pct = Math.round(e / l.length * 100);
+    return '<div class="uni ' + (MOI && e === l.length ? 'complet' : '') + '" data-s="' + esc(s) + '" onclick="filtreS=this.dataset.s;filtreR=\'tout\';dessinerFiltres();dessinerAlbum();ouvrir(\'album\')">'
+      + '<h3>' + esc(s) + '</h3><div class="sous">' + (MOI ? e + ' / ' : '') + l.length + ' cartes</div>'
+      + '<div class="prog"><div style="width:' + (MOI ? pct : 0) + '%"></div></div></div>';
+  }).join('');
+  const eues = cs.filter(c => c.nb), n = eues.length, a = r => eues.some(c => c.rarete === r);
+  const unis = series().filter(s => cs.filter(c => uni(c) === s).every(c => c.nb)).length;
+  const S = [
+    ['1', 'Première carte', 'Tirer ta 1re carte', n >= 1],
+    ['10', 'Dizaine', '10 cartes différentes', n >= 10],
+    ['50', 'Demi-centaine', '50 cartes différentes', n >= 50],
+    ['100', 'Centurion', '100 cartes différentes', n >= 100],
+    ['R', 'Ça brille', 'Avoir une rare', a('rare')],
+    ['É', 'Épique !', 'Avoir une épique', a('epique')],
+    ['L', 'Légende', 'Avoir une légendaire', a('legendaire')],
+    ['M', 'Mythe vivant', 'Avoir une mythique', a('mythique')],
+    ['V', 'Chasseur de variantes', '5 variantes différentes', eues.filter(c => c.variante).length >= 5],
+    ['N°', 'Édition limitée', 'Avoir une carte numérotée', eues.some(c => c.max)],
+    ['x5', 'Collectionneur compulsif', 'Une même carte en 5 exemplaires', eues.some(c => c.nb >= 5)],
+    ['U', 'Univers complet', 'Compléter un univers', unis >= 1],
+    ['UUU', 'Multivers', 'Compléter 3 univers', unis >= 3],
+    ['∞', 'Le labo est à toi', 'Toutes les cartes', n === cs.length && n > 0]
+  ];
+  $('#sCompte').textContent = MOI ? S.filter(s => s[3]).length + ' / ' + S.length + ' débloqués' : 'Entre ton pseudo pour voir les tiens';
+  $('#sListe').innerHTML = S.map(([i,t,d,ok]) => '<div class="succ ' + (ok && MOI ? 'ok' : '') + '"><div class="ico">' + i + '</div><b>' + t + '</b><span>' + d + '</span></div>').join('');
+}
+
+/* =========================================================
+   CLASSEMENTS
+   ========================================================= */
+let ongletC = 'collection';
+const ONGLETS = [['collection','Collection'],['quiz','Quiz'],['silhouette','Zoom'],['pixel','Pixel'],['memory','Memory']];
+async function dessinerClassements() {
+  $('#cOnglets').innerHTML = ONGLETS.map(([k,l]) => '<button class="chip ' + (k === ongletC ? 'actif' : '') + '" onclick="ongletC=\'' + k + '\';dessinerClassements()">' + l + '</button>').join('');
+  $('#cListe').innerHTML = '<div class="vide">Chargement…</div>';
+  let l;
+  if (ongletC === 'collection') l = (await serveur('getClassement')).map(x => ({ user: x.user, s: x.cartes + ' cartes' }));
+  else l = (await serveur('getScores', ongletC)).map(x => ({ user: x.user, s: x.score + ' pts' }));
+  $('#cListe').innerHTML = l.length ? lignesTop(l) : '<div class="vide">Personne pour l\'instant. Sois le premier !</div>';
+}
+function lignesTop(l) {
+  return l.map((x, i) => '<div class="lg ' + (x.user === MOI ? 'moi-meme' : '') + '"><div class="r">' + (i + 1) + '</div><div class="p">@' + esc(x.user) + '</div><div class="s">' + esc(x.s) + '</div></div>').join('');
+}
+
+/* =========================================================
+   COMPARER
+   ========================================================= */
+async function comparer(e) {
+  e.preventDefault();
+  if (!MOI) { toast('Entre d\'abord ton pseudo en haut'); return; }
+  const ami = $('#ami').value.trim(); if (!ami) return;
+  $('#cmpRes').innerHTML = '<div class="vide">Chargement…</div>';
+  const A = await serveur('getAlbum', ami);
+  const lui = {}; A.cartes.forEach(c => lui[c.id] = c.nb);
+  const moi = DATA.cartes;
+  const ilA = moi.filter(c => !c.nb && lui[c.id]);
+  const jeDonne = moi.filter(c => c.nb > 1 && !lui[c.id]);
+  const mini = l => l.length ? '<div class="liste-mini">' + l.map(c => '<span style="--c:var(--' + c.rarete + ')">' + esc(c.nom) + (c.variante ? ' · ' + esc(c.variante) : '') + '</span>').join('') + '</div>' : '<div class="sous">Rien ici.</div>';
+  $('#cmpRes').innerHTML = '<div class="resume"><div><b>@' + esc(A.user) + '</b> <span class="sous">' + A.cartes.filter(c => c.nb).length + ' cartes</span></div></div>'
+    + '<div class="compare"><div><h3>Il a, toi non (' + ilA.length + ')</h3>' + mini(ilA) + '</div>'
+    + '<div><h3>Tes doublons qui lui manquent (' + jeDonne.length + ')</h3>' + mini(jeDonne) + '</div></div>';
+}
+
+/* =========================================================
+   JEUX
+   ========================================================= */
+const QUIZ = [
+ ['Naruto','Comment s\'appelle le démon renard à neuf queues scellé en Naruto ?','Kurama',['Shukaku','Gyûki','Matatabi']],
+ ['Naruto','Quel est le village natal de Naruto ?','Konoha',['Suna','Kiri','Kumo']],
+ ['Naruto','Comment s\'appelle le grand frère de Sasuke ?','Itachi',['Madara','Obito','Shisui']],
+ ['Naruto','Qui a créé le manga Naruto ?','Masashi Kishimoto',['Eiichirō Oda','Akira Toriyama','Tite Kubo']],
+ ['One Piece','Quel est le rêve de Luffy ?','Devenir le Roi des Pirates',['Trouver l\'All Blue','Devenir le meilleur sabreur','Cartographier le monde']],
+ ['One Piece','Combien de sabres Zoro utilise-t-il dans son style signature ?','3',['2','4','1']],
+ ['One Piece','Qui est le cuisinier de l\'équipage du Chapeau de paille ?','Sanji',['Usopp','Franky','Brook']],
+ ['One Piece','Comment s\'appelle le premier navire de l\'équipage (en VF) ?','Le Vogue Merry',['Le Thousand Sunny','Le Red Force','Le Moby Dick']],
+ ['One Piece','Qui a créé One Piece ?','Eiichirō Oda',['Masashi Kishimoto','Gege Akutami','Akira Toriyama']],
+ ['Dragon Ball','Combien de Dragon Balls faut-il réunir pour invoquer Shenron ?','7',['5','9','12']],
+ ['Dragon Ball','Comment s\'appelle l\'attaque signature de Goku ?','Kamehameha',['Final Flash','Makankosappo','Masenko']],
+ ['Dragon Ball','Sur quelle planète Goku devient-il Super Saiyan pour la 1re fois ?','Namek',['Vegeta','La Terre','Yardrat']],
+ ['Dragon Ball','Comment s\'appelle le fils aîné de Goku ?','Gohan',['Goten','Trunks','Pan']],
+ ['Dragon Ball','Qui a créé Dragon Ball ?','Akira Toriyama',['Eiichirō Oda','Masashi Kishimoto','Hirohiko Araki']],
+ ['Jujutsu Kaisen','Qu\'avale Yuji Itadori au début de l\'histoire ?','Un doigt de Sukuna',['Un œil maudit','Une dent de Mahito','Un talisman']],
+ ['Jujutsu Kaisen','Comment s\'appelle l\'école de Yuji ?','L\'école d\'exorcisme de Tokyo',['Nevermore','Poudlard','L\'école de Kyoto']],
+ ['Jujutsu Kaisen','Quel professeur porte un bandeau sur les yeux ?','Satoru Gojo',['Kento Nanami','Masamichi Yaga','Suguru Geto']],
+ ['Disney','Comment s\'appelle le père de Simba ?','Mufasa',['Scar','Rafiki','Zazu']],
+ ['Disney','Comment s\'appelle la sœur d\'Elsa ?','Anna',['Raiponce','Ariel','Belle']],
+ ['Disney','Comment s\'appelle le petit dragon de Mulan ?','Mushu',['Pascal','Abu','Sébastien']],
+ ['Disney','Comment s\'appelle le singe d\'Aladdin ?','Abu',['Iago','Rajah','Pascal']],
+ ['Disney','Quel demi-dieu accompagne Vaiana ?','Maui',['Hercule','Tamatoa','Kakamora']],
+ ['Disney','Qui est le dieu des Enfers dans Hercule ?','Hadès',['Zeus','Arès','Poséidon']],
+ ['Disney','Comment s\'appelle le caméléon de Raiponce ?','Pascal',['Maximus','Abu','Flounder']],
+ ['Disney','Comment s\'appelle le navire de Jack Sparrow ?','Le Black Pearl',['Le Hollandais volant','Le Queen Anne\'s Revenge','Le Vogue Merry']],
+ ['Pixar','Comment s\'appelle le garçon à qui appartiennent les jouets de Toy Story ?','Andy',['Sid','Bonnie','Woody']],
+ ['Pixar','Qu\'est-ce qui fait s\'envoler la maison dans Là-haut ?','Des ballons',['Un dirigeable','Des fusées','Une tornade']],
+ ['Pixar','Comment s\'appelle le père de Nemo ?','Marin',['Gill','Crush','Bruce']],
+ ['Pixar','Comment s\'appelle la petite fille dans Monstres & Cie ?','Bouh',['Riley','Andy','Célia']],
+ ['Pixar','Comment s\'appelle le robot dont WALL-E tombe amoureux ?','EVE',['AUTO','M-O','BNL']],
+ ['Seigneur des Anneaux','Qui a forgé l\'Anneau unique ?','Sauron',['Saroumane','Gandalf','Elrond']],
+ ['Seigneur des Anneaux','Où l\'Anneau doit-il être détruit ?','La Montagne du Destin',['Fondcombe','Minas Tirith','La Moria']],
+ ['Seigneur des Anneaux','Combien de membres compte la Communauté de l\'Anneau ?','9',['7','8','12']],
+ ['Le Hobbit','Comment s\'appelle le dragon du Hobbit ?','Smaug',['Glaurung','Ancalagon','Drogon']],
+ ['Harry Potter','Dans quelle maison est Harry ?','Gryffondor',['Serpentard','Serdaigle','Poufsouffle']],
+ ['Harry Potter','Comment s\'appelle la chouette d\'Harry ?','Hedwige',['Errol','Coquecigrue','Pattenrond']],
+ ['Harry Potter','Quel est le vrai nom de Voldemort ?','Tom Jedusor',['Gellert Grindelwald','Severus Rogue','Albus Dumbledore']],
+ ['Harry Potter','Comment s\'appelle le sport des sorciers sur balais ?','Le Quidditch',['Le Bavboules','Le Gobstones','Le Cognard']],
+ ['Game of Thrones','Quelle est la devise de la maison Stark ?','L\'hiver vient',['Le feu et le sang','Nous ne semons pas','Entendez-moi rugir']],
+ ['Game of Thrones','Comment s\'appelle le loup de Jon Snow ?','Fantôme',['Nymeria','Été','Vent Gris']],
+ ['Game of Thrones','Combien de dragons Daenerys fait-elle naître ?','3',['2','4','5']],
+ ['Marvel','En quel métal est le bouclier de Captain America ?','Vibranium',['Adamantium','Uru','Titane']],
+ ['Marvel','Combien y a-t-il de Pierres d\'Infinité ?','6',['5','7','9']],
+ ['Marvel','Quel est le vrai nom de Spider-Man ?','Peter Parker',['Miles Morales','Bruce Banner','Tony Stark']],
+ ['Marvel','Comment s\'appelle le marteau de Thor ?','Mjolnir',['Stormbreaker','Gungnir','Excalibur']],
+ ['Marvel','De quel pays Black Panther est-il le roi ?','Wakanda',['Latvérie','Genosha','Sokovie']],
+ ['DC','Dans quelle ville vit Batman ?','Gotham City',['Metropolis','Star City','Central City']],
+ ['DC','De quelle planète vient Superman ?','Krypton',['Apokolips','Oa','Thanagar']],
+ ['DC','Quelle matière affaiblit Superman ?','La kryptonite',['Le vibranium','L\'adamantium','Le nth metal']],
+ ['DC','Quel est le vrai nom de Batman ?','Bruce Wayne',['Clark Kent','Barry Allen','Oliver Queen']],
+ ['Jeux vidéo','Que ramasse Sonic pendant ses courses ?','Des anneaux',['Des pièces','Des étoiles','Des gemmes']],
+ ['Jeux vidéo','De quelle mythologie s\'inspire God of War (2018) ?','Nordique',['Égyptienne','Grecque','Japonaise']],
+ ['Jeux vidéo','Dans quelle saga trouve-t-on Lara Croft ?','Tomb Raider',['Uncharted','Far Cry','Hitman']],
+ ['Jeux vidéo','Quel est le métier de Geralt de Riv ?','Sorceleur',['Chevalier','Mage','Chasseur de primes']],
+ ['Jeux vidéo','Quel personnage de League of Legends porte le titre de « The Boss » ?','Sett',['Darius','Garen','Vi']],
+ ['Séries','Dans quelle ville vivent les Simpson ?','Springfield',['Shelbyville','Quahog','South Park']],
+ ['Séries','Quelle est la bière préférée d\'Homer ?','La Duff',['La Buzz','La Fudd','La Squishee']],
+ ['Séries','En quoi Rick se transforme-t-il dans un épisode culte ?','Un cornichon',['Une souris','Une voiture','Un robot']],
+ ['Séries','Où vit Bob l\'éponge ?','Bikini Bottom',['Atlantis','Coral Bay','Rock Bottom']],
+ ['Séries','Quel élément Aang maîtrise-t-il en premier ?','L\'air',['Le feu','L\'eau','La terre']],
+ ['Séries','Dans quelle ville se passe Stranger Things ?','Hawkins',['Derry','Riverdale','Castle Rock']],
+ ['Séries','Quel était le métier de Walter White au début de Breaking Bad ?','Professeur de chimie',['Pharmacien','Policier','Avocat']],
+ ['Séries','Quel peintre est représenté sur les masques de La Casa de Papel ?','Salvador Dalí',['Pablo Picasso','Frida Kahlo','Joan Miró']],
+ ['Séries','Quel est le 1er jeu de Squid Game ?','1, 2, 3, Soleil',['Le tir à la corde','Les billes','Le pont de verre']],
+ ['Séries','Comment s\'appelle l\'école de Mercredi ?','Nevermore',['Poudlard','Hawkins High','Riverdale High']],
+ ['Séries','Quel est le vrai nom de « Baby Yoda » ?','Grogu',['Yaddle','Din Djarin','Ahsoka']],
+ ['Séries','Dans quelle ville se passe Peaky Blinders ?','Birmingham',['Londres','Manchester','Liverpool']],
+ ['Séries','Comment s\'appelle la sœur de Jinx dans Arcane ?','Vi',['Caitlyn','Mel','Sky']],
+ ['Séries','Quel était le surnom de Jinx enfant ?','Powder',['Spark','Shimmer','Ekko']]
+];
+
+let JEU = null, minuteur = null;
+function cartesJeu() { return DATA.cartes.filter(c => c.image && !c.variante); }
+
+function recordsJeux() {
+  ['quiz','silhouette','pixel','memory'].forEach(j => { const r = stock.get('rec-' + j); $('#rec-' + j).textContent = r ? 'Ton record : ' + r + ' pts' : ''; });
+}
+function quitterJeu() { clearInterval(minuteur); cancelAnimationFrame(anim); JEU = null; $('#jeuxMenu').classList.remove('cache'); $('#jeuxArene').classList.add('cache'); }
+function lancer(type) {
+  if ((type !== 'quiz') && cartesJeu().length < 8) { toast('Pas encore assez d\'images de cartes pour ce jeu'); return; }
+  $('#jeuxMenu').classList.add('cache'); $('#jeuxArene').classList.remove('cache');
+  JEU = { type, score: 0, manche: 0, serie: 0 };
+  ({ quiz: quizSuivant, silhouette: ombreSuivante, pixel: pixelSuivant, memory: memoryDebut })[type]();
+}
+function hud(titre, total) {
+  return '<div class="hud"><div class="score">' + JEU.score + '<small>pts</small></div><div class="sous">' + titre + ' · ' + (JEU.manche + 1) + ' / ' + total + '</div>'
+    + (JEU.serie >= 2 ? '<div class="serie">SÉRIE x' + JEU.serie + '</div>' : '<div></div>') + '</div><div class="chrono"><div id="chr"></div></div>';
+}
+function chrono(sec, fin) {
+  clearInterval(minuteur); const t0 = Date.now();
+  minuteur = setInterval(() => {
+    const r = Math.max(0, 1 - (Date.now() - t0) / (sec * 1000));
+    const b = document.getElementById('chr'); if (b) b.style.width = (r * 100) + '%';
+    if (r <= 0) { clearInterval(minuteur); fin(); }
+  }, 50);
+  return () => Math.max(0, 1 - (Date.now() - t0) / (sec * 1000));
+}
+function boutons(bonne, options, apres) {
+  return melange([bonne].concat(options)).map(o => '<button data-v="' + esc(o) + '">' + esc(o) + '</button>').join('');
+}
+function brancherChoix(bonne, reste, suite, revele) {
+  document.querySelectorAll('.choix button').forEach(b => b.onclick = () => repondre(b.dataset.v === bonne, b, bonne, reste, suite, revele));
+}
+function repondre(ok, btn, bonne, reste, suite, revele) {
+  clearInterval(minuteur);
+  document.querySelectorAll('.choix button').forEach(b => { b.disabled = true; if (b.dataset.v === bonne) b.classList.add('bon'); });
+  if (revele) revele();
+  if (ok) {
+    JEU.serie++;
+    const mult = JEU.serie >= 3 ? 1.5 : 1;
+    JEU.score += Math.round((100 + Math.round((reste ? reste() : 0) * 100)) * mult);
+    if (JEU.serie === 3 || JEU.serie === 6) confettis(50);
+  } else { JEU.serie = 0; if (btn) btn.classList.add('faux'); }
+  JEU.manche++;
+  setTimeout(suite, ok ? 900 : 1500);
+}
+
+/* ----- 1. QUIZ ----- */
+function quizSuivant() {
+  if (!JEU.qs) JEU.qs = melange(QUIZ).slice(0, 10);
+  if (JEU.manche >= JEU.qs.length) return finJeu();
+  const [th, q, bonne, faux] = JEU.qs[JEU.manche];
+  $('#arene').innerHTML = hud('Quiz', JEU.qs.length) + '<span class="theme">' + esc(th) + '</span><div class="question">' + esc(q) + '</div><div class="choix">' + boutons(bonne, faux) + '</div>';
+  const reste = chrono(15, () => repondre(false, null, bonne, null, quizSuivant));
+  brancherChoix(bonne, reste, quizSuivant);
+}
+
+/* ----- 2. OMBRES ----- */
+function quatreChoix(c) {
+  const autres = cartesJeu().filter(x => x.nom !== c.nom);
+  const meme = melange(autres.filter(x => uni(x) === uni(c)));
+  const pool = (meme.length >= 3 ? meme : melange(autres)).map(x => x.nom);
+  return [...new Set(pool)].slice(0, 3);
+}
+function ombreSuivante() {
+  if (!JEU.cs) JEU.cs = melange(cartesJeu()).slice(0, 10);
+  if (JEU.manche >= JEU.cs.length) return finJeu();
+  const c = JEU.cs[JEU.manche];
+  const ox = 30 + Math.random() * 40, oy = 25 + Math.random() * 35;
+  $('#arene').innerHTML = hud('Zoom mystère', JEU.cs.length) + '<div class="silh" id="silh"><div class="cadre"><img id="zimg" src="' + esc(c.image) + '" alt="" style="--ox:' + ox + '%;--oy:' + oy + '%"></div></div><div class="choix">' + boutons(c.nom, quatreChoix(c)) + '</div>';
+  const revele = () => $('#silh').classList.add('revele');
+  const reste = chrono(12, () => repondre(false, null, c.nom, null, ombreSuivante, revele));
+  const zi = $('#zimg'); zi.style.transition = 'none';
+  (function dezoome() { if (!document.body.contains(zi) || $('#silh').classList.contains('revele')) return; zi.style.setProperty('--z', 1 + reste() * 6); requestAnimationFrame(dezoome); })();
+  brancherChoix(c.nom, reste, ombreSuivante, revele);
+}
+
+/* ----- 3. PIXEL REVEAL ----- */
+let anim = 0;
+function pixelSuivant() {
+  if (!JEU.cs) JEU.cs = melange(cartesJeu()).slice(0, 8);
+  if (JEU.manche >= JEU.cs.length) return finJeu();
+  const c = JEU.cs[JEU.manche];
+  $('#arene').innerHTML = hud('Pixel Reveal', JEU.cs.length) + '<div class="silh"><div class="cadre"><canvas id="px" width="250" height="350"></canvas></div></div><div class="choix">' + boutons(c.nom, quatreChoix(c)) + '</div>';
+  const cv = $('#px'), cx = cv.getContext('2d'), img = new Image();
+  const DUREE = 12; let fini = false;
+  const revele = () => { fini = true; cancelAnimationFrame(anim); cx.imageSmoothingEnabled = true; cx.drawImage(img, 0, 0, 250, 350); };
+  img.onload = () => {
+    const t0 = Date.now(), tmp = document.createElement('canvas'), tx = tmp.getContext('2d');
+    (function boucle() {
+      if (fini) return;
+      const p = Math.min((Date.now() - t0) / (DUREE * 1000), 1);
+      const taille = Math.max(3, Math.round(4 + Math.pow(p, 1.6) * 60)); // de 4 à ~64 blocs de large
+      tmp.width = taille; tmp.height = Math.round(taille * 1.4);
+      tx.drawImage(img, 0, 0, tmp.width, tmp.height);
+      cx.imageSmoothingEnabled = false; cx.drawImage(tmp, 0, 0, 250, 350);
+      anim = requestAnimationFrame(boucle);
+    })();
+  };
+  img.src = c.image;
+  const reste = chrono(DUREE, () => repondre(false, null, c.nom, null, pixelSuivant, revele));
+  brancherChoix(c.nom, reste, pixelSuivant, revele);
+}
+
+/* ----- 4. MEMORY ----- */
+function memoryDebut() {
+  const cs = melange(cartesJeu()).slice(0, 8);
+  JEU.paires = 0; JEU.coups = 0; JEU.t0 = Date.now(); JEU.ouvertes = []; JEU.bloque = false;
+  const jeu = melange(cs.concat(cs));
+  $('#arene').innerHTML = '<div class="hud"><div class="score" id="mScore">0<small>paires</small></div><div class="sous" id="mInfo">0 coup · 0 s</div><div></div></div>'
+    + '<div class="memo">' + jeu.map((c, i) => '<div class="mc" data-id="' + esc(c.id) + '"><div class="t"><div class="a">?</div><div class="b"><img src="' + esc(c.image) + '" alt=""></div></div></div>').join('') + '</div>';
+  clearInterval(minuteur);
+  minuteur = setInterval(() => { const i = $('#mInfo'); if (i) i.textContent = JEU.coups + ' coup' + (JEU.coups > 1 ? 's' : '') + ' · ' + Math.floor((Date.now() - JEU.t0) / 1000) + ' s'; }, 250);
+  document.querySelectorAll('.mc').forEach(el => el.onclick = () => {
+    if (JEU.bloque || el.classList.contains('vu') || el.classList.contains('trouve')) return;
+    el.classList.add('vu'); JEU.ouvertes.push(el);
+    if (JEU.ouvertes.length === 2) {
+      JEU.coups++;
+      const [a, b] = JEU.ouvertes;
+      if (a.dataset.id === b.dataset.id) {
+        a.classList.add('trouve'); b.classList.add('trouve'); JEU.ouvertes = []; JEU.paires++;
+        $('#mScore').innerHTML = JEU.paires + '<small>paires</small>';
+        if (JEU.paires === 8) {
+          clearInterval(minuteur);
+          const s = Math.floor((Date.now() - JEU.t0) / 1000);
+          JEU.score = Math.max(100, 3000 - s * 15 - Math.max(0, JEU.coups - 8) * 60);
+          setTimeout(finJeu, 700);
+        }
+      } else {
+        JEU.bloque = true;
+        setTimeout(() => { a.classList.remove('vu'); b.classList.remove('vu'); JEU.ouvertes = []; JEU.bloque = false; }, 850);
+      }
+    }
+  });
+}
+
+/* ----- FIN DE PARTIE ----- */
+async function finJeu() {
+  clearInterval(minuteur);
+  const t = JEU.type, s = JEU.score;
+  const ancien = Number(stock.get('rec-' + t) || 0);
+  if (s > ancien) stock.set('rec-' + t, s);
+  const phrase = s >= 2000 ? 'Niveau docteur. Respect.' : s >= 1200 ? 'Très solide, le labo valide.' : s >= 500 ? 'Pas mal, mais tu peux mieux faire.' : 'Le labo croit en toi. Rejoue.';
+  $('#arene').innerHTML = '<div class="fin"><div class="sous">Score final</div><div class="gros">' + s + '</div><p>' + phrase + (s > ancien && ancien ? ' Nouveau record perso !' : '') + '</p>'
+    + '<div class="actions"><button class="btn" onclick="lancer(\'' + t + '\')">Rejouer</button><button class="btn sec" onclick="quitterJeu()">Autres jeux</button></div>'
+    + '<div class="mini-top" id="miniTop"><div class="sous" style="text-align:center">' + (MOI ? 'Enregistrement du score…' : 'Entre ton pseudo en haut pour apparaître au classement.') + '</div></div></div>';
+  if (s > 900) confettis(120);
+  recordsJeux();
+  if (MOI) { try { await serveur('saveScore', t, MOI, s); } catch (e) {} }
+  try {
+    const top = (await serveur('getScores', t)).slice(0, 5).map(x => ({ user: x.user, s: x.score + ' pts' }));
+    $('#miniTop').innerHTML = top.length ? '<h3 style="font-family:var(--titre);text-transform:uppercase;margin-bottom:8px">Top 5</h3>' + lignesTop(top) : '';
+  } catch (e) {}
+}
+
+/* =========================================================
+   PETITS EFFETS
+   ========================================================= */
+function toast(t) { const el = $('#toast'); el.textContent = t; el.classList.add('on'); setTimeout(() => el.classList.remove('on'), 2200); }
+function confettis(n) {
+  const cv = $('#confetti'), cx = cv.getContext('2d'); cv.width = innerWidth; cv.height = innerHeight;
+  const cols = ['#c6ff3d','#ff2e88','#22e4ff','#ffb627','#b35cff'];
+  const ps = Array.from({ length: n }, () => ({ x: innerWidth / 2 + (Math.random() - .5) * 200, y: innerHeight * .4, vx: (Math.random() - .5) * 14, vy: -Math.random() * 14 - 4, r: Math.random() * 6 + 4, c: cols[Math.floor(Math.random() * cols.length)], a: Math.random() * 6 }));
+  let f = 0;
+  (function boucle() {
+    cx.clearRect(0, 0, cv.width, cv.height);
+    ps.forEach(p => { p.vy += .4; p.x += p.vx; p.y += p.vy; p.a += .2; cx.save(); cx.translate(p.x, p.y); cx.rotate(p.a); cx.fillStyle = p.c; cx.fillRect(-p.r / 2, -p.r / 4, p.r, p.r / 2); cx.restore(); });
+    if (++f < 110) requestAnimationFrame(boucle); else cx.clearRect(0, 0, cv.width, cv.height);
+  })();
+}
+
+/* =========================================================
+   DÉMARRAGE
+   ========================================================= */
+const uParam = new URLSearchParams(location.search).get('u');
+$('#pseudo').value = uParam || stock.get('pseudo') || '';
+charger();
+</script>
+</body>
+</html>
