@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><title>Début de live</title>
+<link rel="stylesheet" href="commun.css">
+<style>
+.cartes{position:absolute;inset:0}
+.cartes .mc{opacity:.9;animation:flotte var(--d) ease-in-out infinite alternate}
+@keyframes flotte{from{transform:translateY(0) rotate(var(--r1))}to{transform:translateY(-40px) rotate(var(--r2))}}
+.centre{position:absolute;left:0;right:0;top:250px;text-align:center;z-index:2}
+.surtitre{font-family:var(--titre);font-size:44px;letter-spacing:12px;color:var(--acid);text-transform:uppercase}
+h1{font-family:var(--titre);font-size:190px;line-height:.88;text-transform:uppercase;text-shadow:0 10px 60px #000}
+h1 em{font-style:normal;color:var(--pink)}
+.compte{font-family:var(--titre);font-size:110px;margin-top:20px;color:var(--txt);text-shadow:0 0 40px var(--cyan)}
+.voile{position:absolute;inset:0;background:radial-gradient(ellipse at center,#07060cd9 25%,transparent 70%);z-index:1}
+.derniers{position:absolute;right:60px;top:60px;z-index:2;background:#000a;border:1px solid var(--line);border-radius:16px;padding:16px 22px;width:420px}
+.derniers h3{font-family:var(--titre);text-transform:uppercase;font-size:24px;letter-spacing:2px;color:var(--acid);margin-bottom:8px}
+.derniers div{font-size:20px;padding:5px 0;border-bottom:1px dashed var(--line);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.derniers b{color:var(--c)}
+.logo{position:absolute;left:60px;top:50px;font-size:64px;z-index:2}
+</style></head>
+<body>
+<div class="fond"></div>
+<div class="cartes" id="cartes"></div>
+<div class="voile"></div>
+<div class="logo"><b>Dr. Pop Culture</b><span>Le labo des cartes</span></div>
+<div class="derniers" id="derniers"></div>
+<div class="centre">
+  <div class="surtitre">Prépare ton chat</div>
+  <h1>Le live<br><em>commence</em></h1>
+  <div class="compte" id="compte"></div>
+</div>
+<div class="bandeau" id="bandeau"></div>
+<script src="commun.js"></script>
+<script>
+bandeau($('#bandeau'), ['Le live arrive, installe-toi']);
+// compte à rebours optionnel : debut.html?min=5
+const min = Number(PARAMS.get('min')) || 0;
+if (min) {
+  const fin = Date.now() + min * 60000;
+  setInterval(() => {
+    const r = Math.max(0, fin - Date.now()), m = Math.floor(r / 60000), s = Math.floor(r / 1000) % 60;
+    $('#compte').textContent = r ? m + ':' + String(s).padStart(2, '0') : "C'EST PARTI";
+  }, 250);
+}
+async function cartesFlottantes() {
+  try {
+    const d = await api({ api: 'album', u: '' });
+    const belles = melange(d.cartes.filter(c => c.image && ORDRE.indexOf(c.rarete) >= 1)).slice(0, 6);
+    const pos = [[70, 250], [340, 590], [560, 120], [1140, 120], [1120, 620], [840, 680]];
+    $('#cartes').innerHTML = belles.map((c, i) => miniCarte(c).replace('class="mc', 'style="left:' + pos[i][0] + 'px;top:' + pos[i][1] + 'px;--d:' + (4 + i % 3) + 's;--r1:' + (-8 + i * 2) + 'deg;--r2:' + (6 - i * 2) + 'deg" class="mc')).join('');
+  } catch (e) {}
+}
+async function derniers() {
+  try {
+    const d = await api({ api: 'derniers', n: 6 });
+    $('#derniers').innerHTML = '<h3>Dernières cartes tirées</h3>' + (d.tirages.length ? d.tirages.slice(0, 6).map(t => '<div style="--c:var(--' + t.rarete + ')">@' + esc(t.user) + ' · <b>' + esc(t.nom) + '</b></div>').join('') : '<div>Sois le premier : !carte</div>');
+  } catch (e) {}
+}
+cartesFlottantes(); derniers(); setInterval(derniers, 20000); setInterval(cartesFlottantes, 120000);
+</script>
+</body></html>

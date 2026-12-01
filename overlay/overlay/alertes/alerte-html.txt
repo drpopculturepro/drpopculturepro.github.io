@@ -1,0 +1,12 @@
+<div class="dpc">
+  <div class="dpc-etiq">DR. POP CULTURE</div>
+  <div id="alert-image-wrap">
+    <div id="alert-image" style="background-image: url({img})"></div>
+  </div>
+  <div id="alert-text-wrap">
+    <div id="alert-text">
+      <div id="alert-message">{messageTemplate}</div>
+      <div id="alert-user-message">{userMessage}</div>
+    </div>
+  </div>
+</div>

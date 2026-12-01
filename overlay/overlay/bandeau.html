@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><title>Bandeau bas</title>
+<link rel="stylesheet" href="commun.css">
+<style>
+.barre{position:absolute;bottom:42px;height:76px;display:flex;gap:14px}
+.case{position:relative;height:100%;display:flex;align-items:center;gap:18px;padding:0 26px;background:#07060ce6;border-radius:16px;overflow:hidden;box-shadow:0 12px 30px -10px #000}
+.case:before{content:"";position:absolute;inset:0;border-radius:16px;padding:3px;background:linear-gradient(120deg,var(--pink),var(--cyan),var(--acid),var(--pink));background-size:300% 300%;animation:flux 6s linear infinite;
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
+.etiq{font-family:var(--titre);font-size:18px;letter-spacing:3px;color:#111;background:var(--acid);padding:4px 10px;border-radius:7px;white-space:nowrap;line-height:1.1;text-transform:uppercase}
+.etiq.rose{background:var(--pink);color:#fff}
+.nom{font-family:var(--titre);font-size:38px;text-transform:uppercase;letter-spacing:1px;white-space:nowrap;max-width:420px;overflow:hidden;text-overflow:ellipsis}
+.nom.vide{color:var(--mute);font-size:28px}
+.nouveau .nom{animation:arrive .8s cubic-bezier(.3,1.6,.5,1)}
+.nouveau{box-shadow:0 0 40px 0 var(--acid)}
+@keyframes arrive{0%{transform:translateY(60px) scale(.6);opacity:0;color:var(--acid)}60%{color:var(--acid)}100%{transform:none;opacity:1}}
+.eclat{position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,#ffffff55 50%,transparent 70%);transform:translateX(-100%)}
+.nouveau .eclat{animation:eclat 1.2s ease-out}
+@keyframes eclat{to{transform:translateX(100%)}}
+.obj{min-width:600px}
+.obj .jauge{min-width:240px}
+.obj .jauge{flex:1;height:22px;background:#1b1530;border-radius:99px;overflow:hidden;border:1px solid var(--line)}
+.obj .jauge div{height:100%;width:0;background:linear-gradient(90deg,var(--cyan),var(--acid));border-radius:99px;transition:width 1.2s cubic-bezier(.3,1.3,.5,1);box-shadow:0 0 18px var(--acid)}
+.obj .chiffre{font-family:var(--titre);font-size:34px;white-space:nowrap}
+.obj .chiffre small{color:var(--mute);font-size:24px}
+.obj.atteint .jauge div{background:linear-gradient(90deg,var(--pink),var(--legendaire),var(--acid));background-size:200% 100%;animation:flux 2s linear infinite}
+</style></head>
+<body>
+<div class="barre" id="barre">
+  <div class="case" id="caseFollow"><div class="eclat"></div><div class="etiq">Nouveau follower</div><div class="nom vide" id="follow">en attente…</div></div>
+  <div class="case obj" id="caseObj"><div class="etiq rose" id="objEtiq">Objectif follows</div><div class="jauge"><div id="jauge"></div></div><div class="chiffre" id="chiffre">– <small>/ –</small></div></div>
+</div>
+<script src="commun.js"></script>
+<script>
+// Position : bandeau.html?gauche=560 (par défaut juste à droite du cadre webcam en bas à gauche)
+const barre = $('#barre');
+barre.style.left = (Number(PARAMS.get('gauche')) || 560) + 'px';
+if (PARAMS.get('droite')) barre.style.right = Number(PARAMS.get('droite')) + 'px';
+
+let dernierT = null;
+async function maj() {
+  try {
+    const d = await api({ api: 'bandeau' });
+    // dernier follower (+ animation quand il change)
+    if (d.follow) {
+      const el = $('#follow');
+      el.textContent = d.follow; el.classList.remove('vide');
+      if (dernierT !== null && d.followT > dernierT) {
+        const c = $('#caseFollow'); c.classList.remove('nouveau'); void c.offsetWidth; c.classList.add('nouveau');
+        setTimeout(() => c.classList.remove('nouveau'), 4000);
+      }
+    }
+    dernierT = d.followT;
+    // objectif
+    const pct = d.objectif ? Math.min(100, d.nb / d.objectif * 100) : 0;
+    $('#jauge').style.width = pct + '%';
+    $('#chiffre').innerHTML = d.nb + ' <small>/ ' + d.objectif + '</small>';
+    const ok = d.objectif && d.nb >= d.objectif;
+    $('#caseObj').classList.toggle('atteint', !!ok);
+    $('#objEtiq').textContent = ok ? 'Objectif atteint !' : 'Objectif follows';
+  } catch (e) {}
+}
+maj(); setInterval(maj, 10000);
+</script>
+</body></html>

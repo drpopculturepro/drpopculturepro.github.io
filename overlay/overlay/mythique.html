@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><title>Alerte mythique</title>
+<link rel="stylesheet" href="commun.css">
+<style>
+.scene{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;opacity:0;pointer-events:none}
+.scene.on{opacity:1}
+.flash{position:absolute;inset:0;background:radial-gradient(circle,#fff,#ff1f4b88 40%,transparent 70%);opacity:0}
+.scene.on .flash{animation:flash 1.2s ease-out forwards}
+@keyframes flash{0%{opacity:0}8%{opacity:1}100%{opacity:0}}
+.voile{position:absolute;inset:0;background:radial-gradient(circle,#000c 30%,#0000 75%);opacity:0;transition:opacity .6s}
+.scene.on .voile{opacity:1}
+.rayons{position:absolute;width:1600px;height:1600px;background:repeating-conic-gradient(from 0deg,#ff1f4b22 0 8deg,transparent 8deg 20deg);border-radius:50%;animation:tourne 12s linear infinite;opacity:0;transition:opacity 1s}
+.scene.on .rayons{opacity:1}
+@keyframes tourne{to{transform:rotate(360deg)}}
+.titre{position:relative;font-family:var(--titre);font-size:130px;text-transform:uppercase;letter-spacing:4px;line-height:1;
+  background:linear-gradient(90deg,#ff1f4b,#ffb627,#c6ff3d,#22e4ff,#b35cff,#ff1f4b);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:flux 2s linear infinite;
+  transform:scale(0);filter:drop-shadow(0 0 30px #ff1f4b)}
+.scene.on .titre{animation:flux 2s linear infinite,pop .6s 1.1s cubic-bezier(.3,1.6,.5,1) forwards}
+@keyframes pop{to{transform:scale(1)}}
+.porte{position:relative;width:380px;height:532px;margin:26px 0;perspective:1200px}
+.porte .mc{position:absolute;inset:0;width:100%;transform:translateY(900px) rotateY(720deg) scale(.4)}
+.scene.on .porte .mc{animation:arrive 1.6s .2s cubic-bezier(.2,.9,.3,1) forwards,balance 3s 1.8s ease-in-out infinite alternate}
+@keyframes arrive{to{transform:translateY(0) rotateY(0) scale(1)}}
+@keyframes balance{from{transform:rotateY(-10deg) rotateX(4deg)}to{transform:rotateY(10deg) rotateX(-4deg)}}
+.porte .mc .nom{font-size:34px}.porte .mc .rar{font-size:18px}
+.qui{position:relative;font-family:var(--titre);font-size:64px;text-transform:uppercase;opacity:0}
+.qui b{color:var(--acid);font-weight:400}
+.scene.on .qui{animation:monte .6s 1.5s forwards}
+.num{position:relative;font-size:28px;color:#cfc8e6;margin-top:6px;opacity:0;letter-spacing:2px}
+.scene.on .num{animation:monte .6s 1.8s forwards}
+@keyframes monte{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:none}}
+.scene.sort{transition:opacity .8s;opacity:0}
+</style></head>
+<body>
+<div class="scene" id="scene">
+  <div class="voile"></div><div class="rayons"></div><div class="flash"></div>
+  <div class="titre" id="titre">Mythique !!!</div>
+  <div class="porte" id="porte"></div>
+  <div class="qui" id="qui"></div>
+  <div class="num" id="num"></div>
+</div>
+<script src="commun.js"></script>
+<script>
+// Réglages : mythique.html?min=mythique (ou legendaire)  &test=1 pour voir l'animation tout de suite
+const SEUIL = ORDRE.indexOf(PARAMS.get('min') || 'mythique');
+let vu = 0, file = [], occupe = false;
+
+function jouer(t) {
+  occupe = true;
+  const sc = $('#scene');
+  $('#titre').textContent = t.rarete === 'mythique' ? 'Mythique !!!' : 'Légendaire !';
+  $('#porte').innerHTML = miniCarte(t);
+  $('#qui').innerHTML = '<b>@' + esc(t.user) + '</b> l\'a tirée';
+  $('#num').textContent = t.num && t.max ? 'Exemplaire n°' + t.num + ' / ' + t.max : (t.variante ? 'Version ' + t.variante : '');
+  sc.classList.remove('sort'); void sc.offsetWidth; sc.classList.add('on');
+  try { sonRiser(1.1, .3); setTimeout(() => { sonImpact(1); sonWhoosh(.5); }, 1100); setTimeout(() => sonImpact(.5), 1600); } catch (e) {}
+  setTimeout(() => confettis(220), 1200);
+  setTimeout(() => sc.classList.add('sort'), 9000);
+  setTimeout(() => { sc.classList.remove('on', 'sort'); occupe = false; }, 10000);
+}
+
+async function verif() {
+  try {
+    const d = await api({ api: 'derniers', n: 15 });
+    const nouveaux = d.tirages.filter(t => t.t > vu).reverse();
+    if (vu) file.push(...nouveaux.filter(t => ORDRE.indexOf(t.rarete) >= SEUIL));
+    if (d.tirages.length) vu = Math.max(vu, d.tirages[0].t);
+    if (!vu) vu = 1; // première lecture : on ne rejoue pas les anciens tirages
+  } catch (e) {}
+}
+setInterval(() => { if (!occupe && file.length) jouer(file.shift()); }, 1000);
+verif(); setInterval(verif, 8000);
+
+if (PARAMS.get('test') === '1') {
+  setTimeout(() => jouer({ user: 'dr_pop_culture', nom: 'Satoru Gojo', rarete: 'mythique', variante: 'Cosmique', image: '', num: 1, max: 3 }), 800);
+}
+</script>
+</body></html>

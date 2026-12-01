@@ -1,0 +1,45 @@
+@import url('https://fonts.googleapis.com/css2?family=Anton&family=Space+Grotesk:wght@400;500;700&display=swap');
+:root{
+  --bg:#07060c; --panel:#161224; --line:#2a2340; --txt:#f4f0ff; --mute:#8d84a8;
+  --acid:#c6ff3d; --pink:#ff2e88; --cyan:#22e4ff;
+  --commune:#a7b0bb; --rare:#3fa9ff; --epique:#b35cff; --legendaire:#ffb627; --mythique:#ff1f4b;
+  --titre:'Anton',Impact,'Arial Black',sans-serif;
+  --corps:'Space Grotesk',system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1920px;height:1080px;overflow:hidden}
+body{font-family:var(--corps);color:var(--txt);background:transparent}
+
+/* fond des scènes plein écran */
+.fond{position:absolute;inset:0;background:var(--bg);overflow:hidden}
+.fond:before{content:"";position:absolute;inset:-20%;
+  background:radial-gradient(900px 600px at 80% 10%,#ff2e8844,transparent 60%),radial-gradient(900px 700px at 10% 80%,#22e4ff33,transparent 60%),radial-gradient(700px 500px at 60% 90%,#c6ff3d1f,transparent 60%);
+  animation:respire 14s ease-in-out infinite alternate}
+.fond:after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,transparent 0 3px,#ffffff06 3px 4px);pointer-events:none}
+@keyframes respire{to{transform:translate(4%,-3%) scale(1.08)}}
+
+.logo{font-family:var(--titre);text-transform:uppercase;line-height:.9;letter-spacing:1px}
+.logo b{color:var(--pink);font-weight:400}
+.logo span{display:block;color:var(--acid);font-size:.4em;letter-spacing:6px}
+
+/* bandeau défilant */
+.bandeau{position:absolute;left:0;right:0;bottom:0;height:78px;background:#000c;border-top:2px solid var(--acid);overflow:hidden;white-space:nowrap;display:flex;align-items:center}
+.bandeau .piste{display:inline-block;animation:defile 45s linear infinite;font-family:var(--titre);font-size:34px;letter-spacing:1px;text-transform:uppercase}
+.bandeau .piste span{margin:0 30px}
+.bandeau .piste em{font-style:normal;color:var(--acid)}
+.bandeau .piste i{font-style:normal;color:var(--pink)}
+@keyframes defile{to{transform:translateX(-50%)}}
+
+/* mini-carte */
+.mc{--c:var(--commune);position:absolute;width:240px;aspect-ratio:5/7;border-radius:14px;padding:6px;background:var(--c);box-shadow:0 30px 60px -20px #000,0 0 40px -10px var(--c)}
+.mc .in{position:absolute;inset:6px;border-radius:10px;overflow:hidden;background:#120f1c}
+.mc img{width:100%;height:100%;object-fit:cover;display:block}
+.mc .ini{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:var(--titre);font-size:70px;color:var(--c)}
+.mc .bas{position:absolute;left:0;right:0;bottom:0;padding:30px 8px 10px;background:linear-gradient(transparent,#000e 50%);text-align:center}
+.mc .nom{font-family:var(--titre);font-size:22px;text-transform:uppercase;line-height:1}
+.mc .rar{font-size:13px;font-weight:700;letter-spacing:2px;color:var(--c);margin-top:4px}
+.mc.legendaire{background:linear-gradient(135deg,#7a5200,#ffd86b,#b07a00,#fff1b8,#7a5200)}
+.mc.mythique{background:linear-gradient(135deg,#ff1f4b,#7a00ff,#00e5ff,#ff1f4b);background-size:300% 300%;animation:flux 3s linear infinite}
+@keyframes flux{to{background-position:300% 0}}
+
+#confetti{position:absolute;inset:0;pointer-events:none;z-index:99}

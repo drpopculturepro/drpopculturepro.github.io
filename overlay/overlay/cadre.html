@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><title>Cadre jeu</title>
+<link rel="stylesheet" href="commun.css">
+<style>
+/* Cadre webcam : place ta source webcam pile dans ce cadre dans Streamlabs */
+.cam{position:absolute;width:var(--w);height:calc(var(--w) * 9 / 16);border-radius:18px}
+.cam:before{content:"";position:absolute;inset:-6px;border-radius:22px;padding:6px;
+  background:linear-gradient(120deg,var(--pink),var(--cyan),var(--acid),var(--pink));background-size:300% 300%;animation:flux 6s linear infinite;
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
+.cam .etiq{position:absolute;left:18px;top:-22px;background:var(--bg);border:2px solid var(--acid);border-radius:10px;padding:4px 14px;font-family:var(--titre);font-size:24px;letter-spacing:2px;text-transform:uppercase}
+.cam .etiq b{color:var(--pink);font-weight:400}
+.cam .info{position:absolute;left:0;right:0;bottom:-58px;height:46px;background:#000c;border:1px solid var(--line);border-radius:12px;display:flex;align-items:center;justify-content:center;font-family:var(--titre);font-size:24px;letter-spacing:1px;text-transform:uppercase;overflow:hidden}
+.cam .info span{transition:opacity .5s,transform .5s}
+.cam .info span.out{opacity:0;transform:translateY(20px)}
+.cam .info em{font-style:normal;color:var(--acid)}
+.cam .info i{font-style:normal;color:var(--pink)}
+.bg{left:40px;bottom:100px}.bd{right:40px;bottom:100px}.hg{left:40px;top:50px}.hd{right:40px;top:50px}
+/* petite notif des tirages (optionnelle) */
+.drop{position:absolute;top:40px;left:50%;transform:translate(-50%,-160px);background:#000d;border:2px solid var(--c);border-radius:14px;padding:12px 24px;font-size:26px;font-weight:700;transition:transform .5s cubic-bezier(.3,1.4,.5,1);white-space:nowrap}
+.drop.on{transform:translate(-50%,0)}
+.drop b{color:var(--c)}
+</style></head>
+<body>
+<div class="cam" id="cam"><div class="etiq"><b>Dr.</b> Pop Culture</div><div class="info"><span id="info"></span></div></div>
+<div class="drop" id="drop"></div>
+<script src="commun.js"></script>
+<script>
+// Réglages par l'adresse : cadre.html?cam=bg (bg, bd, hg, hd ou aucune) &w=480 &drops=1
+const pos = PARAMS.get('cam') || 'bg';
+const cam = $('#cam');
+if (pos === 'aucune') cam.style.display = 'none';
+cam.classList.add(pos); cam.style.setProperty('--w', (Number(PARAMS.get('w')) || 480) + 'px');
+
+const MSG = ['Tape <em>!carte</em> toutes les 5 min', 'Ta collection : <em>!album</em>', 'Les <i>mythiques</i> : 3 exemplaires', 'drpopculturepro.github.io'];
+let k = 0;
+function info() { const s = $('#info'); s.classList.add('out'); setTimeout(() => { s.innerHTML = MSG[k++ % MSG.length]; s.classList.remove('out'); }, 500); }
+info(); setInterval(info, 8000);
+
+// notif discrète de chaque tirage (désactivée par défaut, activer avec &drops=1)
+if (PARAMS.get('drops') === '1') {
+  let vu = 0, file = [];
+  async function verif() {
+    try {
+      const d = await api({ api: 'derniers', n: 10 });
+      const nouveaux = d.tirages.filter(t => t.t > vu).reverse();
+      if (vu) file.push(...nouveaux);
+      if (d.tirages.length) vu = Math.max(vu, d.tirages[0].t);
+      if (!vu) vu = 1;
+    } catch (e) {}
+  }
+  setInterval(() => {
+    const t = file.shift(); if (!t) return;
+    const el = $('#drop'); el.style.setProperty('--c', 'var(--' + t.rarete + ')');
+    el.innerHTML = '@' + esc(t.user) + ' a tiré <b>' + esc(t.nom) + ' · ' + LAB[t.rarete] + '</b>';
+    el.classList.add('on'); setTimeout(() => el.classList.remove('on'), 4000);
+  }, 5000);
+  verif(); setInterval(verif, 10000);
+}
+</script>
+</body></html>

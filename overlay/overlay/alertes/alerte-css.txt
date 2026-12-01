@@ -1,0 +1,35 @@
+@import url('https://fonts.googleapis.com/css2?family=Anton&family=Space+Grotesk:wght@500;700&display=swap');
+
+.dpc{
+  position:relative;display:inline-block;min-width:620px;max-width:900px;
+  padding:34px 46px 30px;border-radius:22px;background:#07060cee;
+  box-shadow:0 20px 60px -10px #000,0 0 50px -10px #ff2e88;
+  animation:dpcEntree .6s cubic-bezier(.3,1.5,.5,1) both;
+}
+.dpc:before{
+  content:"";position:absolute;inset:0;border-radius:22px;padding:5px;
+  background:linear-gradient(120deg,#ff2e88,#22e4ff,#c6ff3d,#ff2e88);background-size:300% 300%;
+  animation:dpcFlux 4s linear infinite;
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
+  -webkit-mask-composite:xor;mask-composite:exclude;
+}
+.dpc-etiq{
+  position:absolute;top:-20px;left:40px;background:#c6ff3d;color:#111;
+  font-family:'Anton',Impact,sans-serif;font-size:22px;letter-spacing:3px;padding:4px 14px;border-radius:8px;
+}
+#alert-image-wrap{display:none}
+#alert-message{
+  font-family:'Anton',Impact,sans-serif !important;font-size:58px !important;line-height:1.05 !important;
+  text-transform:uppercase;color:#f4f0ff !important;text-shadow:none !important;letter-spacing:1px;
+}
+#alert-message span{
+  color:#c6ff3d !important;display:inline-block;
+  animation:dpcPop .5s .4s cubic-bezier(.3,1.8,.5,1) both;
+}
+#alert-user-message{
+  font-family:'Space Grotesk',sans-serif !important;font-size:28px !important;font-weight:500;
+  color:#cfc8e6 !important;margin-top:12px;text-shadow:none !important;
+}
+@keyframes dpcEntree{from{transform:translateY(80px) scale(.7);opacity:0}to{transform:none;opacity:1}}
+@keyframes dpcFlux{to{background-position:300% 0}}
+@keyframes dpcPop{from{transform:scale(0) rotate(-8deg)}to{transform:none}}

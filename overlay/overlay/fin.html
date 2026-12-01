@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><title>Fin de live</title>
+<link rel="stylesheet" href="commun.css">
+<style>
+.logo{position:absolute;left:60px;top:50px;font-size:64px;z-index:2}
+.gauche{position:absolute;left:120px;top:240px;width:880px}
+.surtitre{font-family:var(--titre);font-size:40px;letter-spacing:10px;color:var(--acid);text-transform:uppercase}
+h1{font-family:var(--titre);font-size:140px;line-height:1.18;text-transform:uppercase}
+h1 em{font-style:normal;color:var(--pink)}
+.sous{font-size:30px;color:#cfc8e6;margin-top:24px;line-height:1.4}
+.bilan{position:absolute;right:110px;top:200px;width:700px}
+.chiffre{background:#000b;border:2px solid var(--line);border-radius:22px;padding:24px 30px;margin-bottom:18px;display:flex;align-items:center;justify-content:space-between}
+.chiffre b{font-family:var(--titre);font-size:90px;line-height:1;color:var(--acid)}
+.chiffre span{font-size:24px;color:var(--mute);text-transform:uppercase;letter-spacing:2px;max-width:330px;text-align:right}
+.top h3{font-family:var(--titre);font-size:32px;text-transform:uppercase;letter-spacing:2px;margin:8px 0 12px}
+.top div{display:flex;justify-content:space-between;background:#000a;border:1px solid var(--line);border-radius:14px;padding:12px 20px;margin-bottom:8px;font-size:26px;font-weight:700}
+.top div i{font-style:normal;font-family:var(--titre);color:var(--legendaire);margin-right:14px}
+.meilleure{display:flex;gap:20px;align-items:center;margin-top:16px}
+.meilleure .mc{position:relative;width:170px}
+.meilleure p{font-size:24px;color:#cfc8e6;line-height:1.4}
+</style></head>
+<body>
+<div class="fond"></div>
+<div class="logo"><b>Dr. Pop Culture</b><span>Le labo des cartes</span></div>
+<div class="gauche">
+  <div class="surtitre">C'est fini pour aujourd'hui</div>
+  <h1>Merci<br>d'avoir<br><em>été là</em></h1>
+  <div class="sous">Ta collection t'attend sur <b style="color:var(--acid)">drpopculturepro.github.io</b><br>À la prochaine au labo.</div>
+</div>
+<div class="bilan" id="bilan"></div>
+<div class="bandeau" id="bandeau"></div>
+<script src="commun.js"></script>
+<script>
+bandeau($('#bandeau'), ['Merci pour le live', 'Prochain live : reviens compléter ton album']);
+async function bilan() {
+  try {
+    const d = await api({ api: 'derniers', n: 200 });
+    // tirages des 8 dernières heures = ce live
+    const live = d.tirages.filter(t => t.t > Date.now() - 8 * 3600e3);
+    const parUser = {}; live.forEach(t => parUser[t.user] = (parUser[t.user] || 0) + 1);
+    const top = Object.entries(parUser).sort((a, b) => b[1] - a[1]).slice(0, 3);
+    const best = live.slice().sort((a, b) => ORDRE.indexOf(b.rarete) - ORDRE.indexOf(a.rarete))[0];
+    $('#bilan').innerHTML =
+      '<div class="chiffre"><b>' + live.length + '</b><span>cartes tirées pendant ce live</span></div>' +
+      '<div class="top"><h3>Les plus fidèles du live</h3>' + (top.length ? top.map(([u, n], i) => '<div><span><i>' + (i + 1) + '</i>@' + esc(u) + '</span><span>' + n + ' cartes</span></div>').join('') : '<div>Personne cette fois…</div>') + '</div>' +
+      (best ? '<div class="meilleure">' + miniCarte(best) + '<p>Plus belle carte du live :<br><b>' + esc(best.nom) + '</b><br>par @' + esc(best.user) + '</p></div>' : '');
+  } catch (e) {}
+}
+bilan(); setInterval(bilan, 30000);
+</script>
+</body></html>

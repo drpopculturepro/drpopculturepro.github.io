@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><title>Pause</title>
+<link rel="stylesheet" href="commun.css">
+<style>
+.logo{position:absolute;left:60px;top:50px;font-size:64px;z-index:2}
+.gauche{position:absolute;left:120px;top:250px;width:900px}
+.surtitre{font-family:var(--titre);font-size:40px;letter-spacing:10px;color:var(--acid);text-transform:uppercase}
+h1{font-family:var(--titre);font-size:200px;line-height:.85;text-transform:uppercase}
+h1 em{font-style:normal;color:var(--pink)}
+.sous{font-size:30px;color:#cfc8e6;margin-top:24px;max-width:780px;line-height:1.4}
+.quiz{position:absolute;right:110px;top:220px;width:680px;background:#000b;border:2px solid var(--line);border-radius:24px;padding:34px}
+.quiz .t{font-family:var(--titre);font-size:26px;letter-spacing:3px;color:var(--pink);text-transform:uppercase}
+.quiz .q{font-family:var(--titre);font-size:52px;line-height:1.02;text-transform:uppercase;margin:14px 0 26px;min-height:160px}
+.quiz .ch{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.quiz .ch div{background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:16px;font-size:24px;font-weight:700;transition:all .5s}
+.quiz .ch div b{color:var(--acid);margin-right:8px}
+.quiz .ch div.bon{background:#1c3a12;border-color:var(--acid);transform:scale(1.04)}
+.quiz .ch div.non{opacity:.3}
+.quiz .chrono{height:8px;background:var(--panel);border-radius:9px;margin-top:24px;overflow:hidden}
+.quiz .chrono div{height:100%;background:var(--pink);width:100%}
+.quiz .aide{color:var(--mute);font-size:20px;margin-top:14px}
+</style></head>
+<body>
+<div class="fond"></div>
+<div class="logo"><b>Dr. Pop Culture</b><span>Le labo des cartes</span></div>
+<div class="gauche">
+  <div class="surtitre">Petite pause</div>
+  <h1>Je<br><em>reviens</em></h1>
+  <div class="sous">Profites-en : réponds au quiz dans le chat (A, B, C ou D) et tape <b style="color:var(--acid)">!carte</b> pour ta prochaine carte.</div>
+</div>
+<div class="quiz" id="quiz"></div>
+<div class="bandeau" id="bandeau"></div>
+<script src="commun.js"></script>
+<script>
+bandeau($('#bandeau'), ['Pause en cours : quiz dans le chat']);
+const Q = [
+ ['Naruto','Quel démon renard est scellé en Naruto ?','Kurama',['Shukaku','Gyûki','Matatabi']],
+ ['One Piece','Quel est le rêve de Luffy ?','Devenir le Roi des Pirates',["Trouver l'All Blue",'Être le meilleur sabreur','Cartographier le monde']],
+ ['Dragon Ball','Combien de Dragon Balls faut-il réunir ?','7',['5','9','12']],
+ ['Jujutsu Kaisen',"Qu'avale Yuji au début de l'histoire ?",'Un doigt de Sukuna',['Un œil maudit','Une dent de Mahito','Un talisman']],
+ ['Disney','Comment s\'appelle le père de Simba ?','Mufasa',['Scar','Rafiki','Zazu']],
+ ['Pixar','Comment s\'appelle le père de Nemo ?','Marin',['Gill','Crush','Bruce']],
+ ['Seigneur des Anneaux',"Qui a forgé l'Anneau unique ?",'Sauron',['Saroumane','Gandalf','Elrond']],
+ ['Harry Potter','Comment s\'appelle la chouette d\'Harry ?','Hedwige',['Errol','Coquecigrue','Pattenrond']],
+ ['Game of Thrones','Quelle est la devise des Stark ?',"L'hiver vient",['Le feu et le sang','Nous ne semons pas','Entendez-moi rugir']],
+ ['Marvel','Combien y a-t-il de Pierres d\'Infinité ?','6',['5','7','9']],
+ ['DC','Dans quelle ville vit Batman ?','Gotham City',['Metropolis','Star City','Central City']],
+ ['Jeux vidéo','Quel est le métier de Geralt de Riv ?','Sorceleur',['Chevalier','Mage','Chasseur de primes']],
+ ['Séries','Dans quelle ville se passe Stranger Things ?','Hawkins',['Derry','Riverdale','Castle Rock']],
+ ['Séries','Comment s\'appelle la sœur de Jinx ?','Vi',['Caitlyn','Mel','Sky']],
+ ['Marvel','Comment s\'appelle le marteau de Thor ?','Mjolnir',['Stormbreaker','Gungnir','Excalibur']],
+ ['Disney','Comment s\'appelle le petit dragon de Mulan ?','Mushu',['Pascal','Abu','Sébastien']]
+];
+const L = ['A', 'B', 'C', 'D'];
+let pile = melange(Q);
+function question() {
+  if (!pile.length) pile = melange(Q);
+  const [th, q, bonne, faux] = pile.pop();
+  const ch = melange([bonne].concat(faux));
+  $('#quiz').innerHTML = '<div class="t">Quiz · ' + esc(th) + '</div><div class="q">' + esc(q) + '</div><div class="ch">' +
+    ch.map((c, i) => '<div data-b="' + (c === bonne ? 1 : 0) + '"><b>' + L[i] + '</b>' + esc(c) + '</div>').join('') + '</div><div class="chrono"><div id="chr"></div></div><div class="aide">Réponds dans le chat !</div>';
+  const t0 = Date.now(), DUREE = 20000;
+  const it = setInterval(() => {
+    const r = Math.max(0, 1 - (Date.now() - t0) / DUREE); $('#chr').style.width = r * 100 + '%';
+    if (r <= 0) {
+      clearInterval(it);
+      document.querySelectorAll('.ch div').forEach(d => d.classList.add(d.dataset.b === '1' ? 'bon' : 'non'));
+      setTimeout(question, 7000);
+    }
+  }, 100);
+}
+question();
+</script>
+</body></html>
