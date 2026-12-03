@@ -35,7 +35,7 @@
 const boite = $('#case');
 boite.style.left = (Number(PARAMS.get('gauche')) || 560) + 'px';
 
-const COULEURS = { 'Nouveau follower': '', 'Le plus fidèle': 'or', 'Le plus présent ce live': 'cyan', 'Le plus bavard ce live': 'violet', 'Meilleur soutien': 'rose' };
+const COULEURS = { 'Bienvenue au labo': 'cyan', 'Nouveau follower': '', 'Le plus fidèle': 'or', 'Le plus présent ce live': 'cyan', 'Le plus bavard ce live': 'violet', 'Meilleur soutien': 'rose' };
 let DATA = null, file = [], dernierFollowT = null, idx = 0, minuteur = null;
 
 function photo(url, nom) {
@@ -61,7 +61,9 @@ function afficher(d, special) {
 function diapos() {
   const l = [];
   if (DATA && DATA.follow) l.push({ titre: 'Nouveau follower', nom: DATA.follow.nom, login: DATA.follow.login, avatar: DATA.follow.avatar, duree: 14000 });
-  if (DATA) DATA.titres.forEach(t => l.push(Object.assign({ duree: 8000 }, t)));
+  if (DATA && Array.isArray(DATA.titres)) DATA.titres.forEach(t => l.push(Object.assign({ duree: 8000 }, t)));
+  // rien à afficher pour l'instant : message d'accueil plutôt qu'un bandeau vide
+  if (!l.length) l.push({ titre: 'Bienvenue au labo', nom: 'Follow pour apparaître ici', login: 'dr', avatar: '', detail: 'Tape !carte toutes les 5 min', duree: 10000 });
   return l;
 }
 function suivante() {
@@ -78,7 +80,7 @@ async function maj() {
     const d = await api({ api: 'bandeau' });
     const premier = DATA === null;
     DATA = d;
-    const ft = d.follow ? d.follow.t : 0;
+    const ft = d && d.follow && d.follow.t ? d.follow.t : 0;
     if (dernierFollowT !== null && ft > dernierFollowT) {
       // nouveau follower : on l'affiche tout de suite, en grand, 15 s
       clearTimeout(minuteur); idx = 1;
