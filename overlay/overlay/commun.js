@@ -7,11 +7,20 @@ const $ = s => document.querySelector(s);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const melange = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 
-async function api(params) {
-  const q = new URLSearchParams(params); q.set('_', Date.now());
-  const r = await fetch(API + '?' + q, { credentials: 'omit' });
-  if (!r.ok) throw new Error('API ' + r.status);
-  return r.json();
+// Chargement des données par balise <script> (JSONP) : fonctionne aussi dans le navigateur de Streamlabs
+let nApi = 0;
+function api(params) {
+  return new Promise((ok, ko) => {
+    const cb = '__dpc' + (++nApi) + '_' + Date.now();
+    const q = new URLSearchParams(params); q.set('callback', cb); q.set('_', Date.now());
+    const s = document.createElement('script');
+    const fin = () => { window[cb] = function () {}; s.remove(); clearTimeout(t); }; // réponse tardive ignorée sans erreur
+    const t = setTimeout(() => { fin(); ko(new Error('délai dépassé')); }, 20000);
+    window[cb] = data => { fin(); ok(data); };
+    s.onerror = () => { fin(); ko(new Error('API injoignable')); };
+    s.src = API + '?' + q;
+    document.head.appendChild(s);
+  });
 }
 
 function miniCarte(c) {

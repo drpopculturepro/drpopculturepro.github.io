@@ -2,63 +2,137 @@
 <html lang="fr"><head><meta charset="utf-8"><title>Bandeau bas</title>
 <link rel="stylesheet" href="commun.css">
 <style>
-.barre{position:absolute;bottom:42px;height:76px;display:flex;gap:14px}
-.case{position:relative;height:100%;display:flex;align-items:center;gap:18px;padding:0 26px;background:#07060ce6;border-radius:16px;overflow:hidden;box-shadow:0 12px 30px -10px #000}
+.case{position:absolute;bottom:38px;height:92px;min-width:560px;display:flex;align-items:center;gap:16px;padding:0 26px 0 12px;background:#07060ce6;border-radius:16px;overflow:hidden;box-shadow:0 12px 30px -10px #000}
 .case:before{content:"";position:absolute;inset:0;border-radius:16px;padding:3px;background:linear-gradient(120deg,var(--pink),var(--cyan),var(--acid),var(--pink));background-size:300% 300%;animation:flux 6s linear infinite;
   -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
-.etiq{font-family:var(--titre);font-size:18px;letter-spacing:3px;color:#111;background:var(--acid);padding:4px 10px;border-radius:7px;white-space:nowrap;line-height:1.1;text-transform:uppercase}
-.etiq.rose{background:var(--pink);color:#fff}
-.nom{font-family:var(--titre);font-size:38px;text-transform:uppercase;letter-spacing:1px;white-space:nowrap;max-width:420px;overflow:hidden;text-overflow:ellipsis}
-.nom.vide{color:var(--mute);font-size:28px}
-.nouveau .nom{animation:arrive .8s cubic-bezier(.3,1.6,.5,1)}
-.nouveau{box-shadow:0 0 40px 0 var(--acid)}
-@keyframes arrive{0%{transform:translateY(60px) scale(.6);opacity:0;color:var(--acid)}60%{color:var(--acid)}100%{transform:none;opacity:1}}
-.eclat{position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,#ffffff55 50%,transparent 70%);transform:translateX(-100%)}
+.photo{position:relative;width:66px;height:66px;flex:none;border-radius:50%;padding:3px;background:conic-gradient(var(--acid),var(--cyan),var(--pink),var(--acid))}
+.photo img,.photo .ini{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block;background:#1b1530}
+.photo .ini{display:flex;align-items:center;justify-content:center;font-family:var(--titre);font-size:24px;color:var(--acid)}
+.txt{display:flex;flex-direction:column;justify-content:center;min-width:0}
+.ligne1{display:flex;align-items:center;gap:12px}
+.etiq{font-family:var(--titre);font-size:14px;letter-spacing:3px;color:#111;background:var(--acid);padding:2px 8px;border-radius:6px;white-space:nowrap;line-height:1.1;text-transform:uppercase}
+.etiq.rose{background:var(--pink);color:#fff}.etiq.cyan{background:var(--cyan)}.etiq.or{background:var(--legendaire)}.etiq.violet{background:var(--epique);color:#fff}
+.nom{font-family:var(--titre);font-size:32px;line-height:1.1;margin-top:3px;text-transform:uppercase;letter-spacing:1px;white-space:nowrap;max-width:520px;overflow:hidden;text-overflow:ellipsis}
+.detail{font-size:14px;line-height:1.2;color:#cfc8e6;letter-spacing:.5px;white-space:nowrap}
+/* changement de diapo */
+.contenu{display:flex;align-items:center;gap:16px;transition:transform .45s,opacity .45s}
+.contenu.sort{transform:translateY(-90px);opacity:0}
+.contenu.entre{transform:translateY(90px);opacity:0;transition:none}
+/* nouveau follower */
+.nouveau{box-shadow:0 0 45px 0 var(--acid)}
+.nouveau .photo{animation:pulse 1s ease-in-out 3}
+@keyframes pulse{50%{transform:scale(1.18)}}
+.eclat{position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,#ffffff55 50%,transparent 70%);transform:translateX(-100%);pointer-events:none}
 .nouveau .eclat{animation:eclat 1.2s ease-out}
 @keyframes eclat{to{transform:translateX(100%)}}
-.obj{min-width:600px}
-.obj .jauge{min-width:240px}
-.obj .jauge{flex:1;height:22px;background:#1b1530;border-radius:99px;overflow:hidden;border:1px solid var(--line)}
-.obj .jauge div{height:100%;width:0;background:linear-gradient(90deg,var(--cyan),var(--acid));border-radius:99px;transition:width 1.2s cubic-bezier(.3,1.3,.5,1);box-shadow:0 0 18px var(--acid)}
-.obj .chiffre{font-family:var(--titre);font-size:34px;white-space:nowrap}
-.obj .chiffre small{color:var(--mute);font-size:24px}
-.obj.atteint .jauge div{background:linear-gradient(90deg,var(--pink),var(--legendaire),var(--acid));background-size:200% 100%;animation:flux 2s linear infinite}
+.cache{display:none}
 </style></head>
 <body>
-<div class="barre" id="barre">
-  <div class="case" id="caseFollow"><div class="eclat"></div><div class="etiq">Nouveau follower</div><div class="nom vide" id="follow">en attente…</div></div>
-  <div class="case obj" id="caseObj"><div class="etiq rose" id="objEtiq">Objectif follows</div><div class="jauge"><div id="jauge"></div></div><div class="chiffre" id="chiffre">– <small>/ –</small></div></div>
-</div>
+<div class="case cache" id="case"><div class="eclat"></div><div class="contenu" id="contenu"></div></div>
 <script src="commun.js"></script>
 <script>
 // Position : bandeau.html?gauche=560 (par défaut juste à droite du cadre webcam en bas à gauche)
-const barre = $('#barre');
-barre.style.left = (Number(PARAMS.get('gauche')) || 560) + 'px';
-if (PARAMS.get('droite')) barre.style.right = Number(PARAMS.get('droite')) + 'px';
+const boite = $('#case');
+boite.style.left = (Number(PARAMS.get('gauche')) || 560) + 'px';
 
-let dernierT = null;
+const COULEURS = { 'Nouveau follower': '', 'Le plus fidèle': 'or', 'Le plus présent ce live': 'cyan', 'Le plus bavard ce live': 'violet', 'Meilleur soutien': 'rose' };
+let DATA = null, file = [], dernierFollowT = null, idx = 0, minuteur = null;
+
+function photo(url, nom) {
+  const ini = esc(String(nom || '?').slice(0, 2).toUpperCase());
+  const secours = 'https://unavatar.io/twitch/' + encodeURIComponent(String(nom || '').toLowerCase());
+  if (!url) url = secours;
+  return '<div class="photo"><img src="' + esc(url) + '" alt="" onerror="if(this.dataset.s){this.outerHTML=\'<div class=ini>' + ini + '</div>\'}else{this.dataset.s=1;this.src=\'' + esc(secours) + '\'}"></div>';
+}
+function diapo(d) {
+  return photo(d.avatar, d.login) + '<div class="txt"><div class="ligne1"><span class="etiq ' + (COULEURS[d.titre] || '') + '">' + esc(d.titre) + '</span></div>' +
+    '<div class="nom">' + esc(d.nom || d.login) + '</div>' + (d.detail ? '<div class="detail">' + esc(d.detail) + '</div>' : '') + '</div>';
+}
+function afficher(d, special) {
+  const c = $('#contenu');
+  boite.classList.remove('cache');
+  c.classList.add('sort');
+  setTimeout(() => {
+    c.innerHTML = diapo(d);
+    c.classList.remove('sort'); c.classList.add('entre'); void c.offsetWidth; c.classList.remove('entre');
+    if (special) { boite.classList.remove('nouveau'); void boite.offsetWidth; boite.classList.add('nouveau'); setTimeout(() => boite.classList.remove('nouveau'), 4000); }
+  }, 450);
+}
+function diapos() {
+  const l = [];
+  if (DATA && DATA.follow) l.push({ titre: 'Nouveau follower', nom: DATA.follow.nom, login: DATA.follow.login, avatar: DATA.follow.avatar, duree: 14000 });
+  if (DATA) DATA.titres.forEach(t => l.push(Object.assign({ duree: 8000 }, t)));
+  return l;
+}
+function suivante() {
+  clearTimeout(minuteur);
+  const l = diapos();
+  if (!l.length) { minuteur = setTimeout(suivante, 5000); return; }
+  idx = idx % l.length;
+  const d = l[idx++];
+  afficher(d, false);
+  minuteur = setTimeout(suivante, d.duree);
+}
 async function maj() {
   try {
     const d = await api({ api: 'bandeau' });
-    // dernier follower (+ animation quand il change)
-    if (d.follow) {
-      const el = $('#follow');
-      el.textContent = d.follow; el.classList.remove('vide');
-      if (dernierT !== null && d.followT > dernierT) {
-        const c = $('#caseFollow'); c.classList.remove('nouveau'); void c.offsetWidth; c.classList.add('nouveau');
-        setTimeout(() => c.classList.remove('nouveau'), 4000);
-      }
+    const premier = DATA === null;
+    DATA = d;
+    const ft = d.follow ? d.follow.t : 0;
+    if (dernierFollowT !== null && ft > dernierFollowT) {
+      // nouveau follower : on l'affiche tout de suite, en grand, 15 s
+      clearTimeout(minuteur); idx = 1;
+      afficher({ titre: 'Nouveau follower', nom: d.follow.nom, login: d.follow.login, avatar: d.follow.avatar }, true);
+      minuteur = setTimeout(suivante, 15000);
     }
-    dernierT = d.followT;
-    // objectif
-    const pct = d.objectif ? Math.min(100, d.nb / d.objectif * 100) : 0;
-    $('#jauge').style.width = pct + '%';
-    $('#chiffre').innerHTML = d.nb + ' <small>/ ' + d.objectif + '</small>';
-    const ok = d.objectif && d.nb >= d.objectif;
-    $('#caseObj').classList.toggle('atteint', !!ok);
-    $('#objEtiq').textContent = ok ? 'Objectif atteint !' : 'Objectif follows';
+    dernierFollowT = ft;
+    if (premier) suivante();
   } catch (e) {}
 }
 maj(); setInterval(maj, 10000);
+
+/* ===== Écoute du chat Twitch (lecture seule, anonyme) =====
+   Activée avec : bandeau.html?chaine=TA_CHAINE&key=TON_MOT_DE_PASSE
+   Une seule source doit avoir ces réglages, sinon le temps compte en double. */
+const CHAINE = (PARAMS.get('chaine') || '').toLowerCase().replace(/^#/, '');
+const CLE = PARAMS.get('key') || '';
+if (CHAINE && CLE) {
+  const presents = new Set();
+  let minutes = {}, messages = {}, ws = null;
+  function connecter() {
+    ws = new WebSocket('wss://irc-ws.chat.twitch.tv:443');
+    ws.onopen = () => {
+      ws.send('CAP REQ :twitch.tv/membership');
+      ws.send('PASS SCHMOOPIIE');
+      ws.send('NICK justinfan' + Math.floor(10000 + Math.random() * 80000));
+      ws.send('JOIN #' + CHAINE);
+    };
+    ws.onmessage = ev => String(ev.data).split('\r\n').forEach(ligne => { let l = ligne;
+      if (!l) return;
+      if (l[0] === '@') l = l.slice(l.indexOf(' ') + 1); // retire les infos (tags) en début de ligne
+      if (l.startsWith('PING')) { ws.send('PONG :tmi.twitch.tv'); return; }
+      const m = l.match(/^:(\w+)!\w+@\S+ (JOIN|PART|PRIVMSG) #/);
+      if (m) {
+        const u = m[1].toLowerCase();
+        if (m[2] === 'PART') presents.delete(u); else presents.add(u);
+        if (m[2] === 'PRIVMSG') messages[u] = (messages[u] || 0) + 1;
+        return;
+      }
+      const n = l.match(/ 353 \w+ . #\w+ :(.*)$/); // liste des présents à l'arrivée
+      if (n) n[1].split(' ').forEach(u => u && presents.add(u.toLowerCase()));
+    });
+    ws.onclose = () => { presents.clear(); setTimeout(connecter, 10000); };
+  }
+  connecter();
+  // +1 minute pour chaque personne présente
+  setInterval(() => presents.forEach(u => { minutes[u] = (minutes[u] || 0) + 1; }), 60000);
+  // envoi au script toutes les 3 minutes
+  setInterval(async () => {
+    if (!Object.keys(minutes).length && !Object.keys(messages).length) return;
+    const lot = { chaine: CHAINE, m: minutes, c: messages };
+    minutes = {}; messages = {};
+    try { await api({ api: 'stats', key: CLE, d: JSON.stringify(lot) }); maj(); } catch (e) {}
+  }, 180000);
+}
 </script>
 </body></html>
